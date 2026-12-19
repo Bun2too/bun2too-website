@@ -21,6 +21,9 @@ Contentful owns published public page content and block composition through seve
 | `/privacy`                    | Identity, consent, provider, inquiry data and retention explanation                                      | `src/app/privacy/page.tsx`                                                    |
 | `/cookies`                    | Storage inventory and preference settings entry | `src/app/cookies/page.tsx`, `src/components/CookieConsent.tsx` |
 | `/terms`                      | Website-use terms for Bun2too, Inc., including AI limitations and Texas venue | `src/app/terms/page.tsx` |
+| `/audit`                      | Website content audit sales page: $149 one-page review, Stripe Payment Link from `NEXT_PUBLIC_AUDIT_PAYMENT_LINK` (button hidden when unset) | `src/app/audit/page.tsx`, `src/lib/audit.ts` |
+| `/audit/terms`, `/audit/refunds`, `/audit/privacy` | Audit terms of sale (Texas law), refund policy, and audit privacy notice | `src/app/audit/*/page.tsx`, `src/components/AuditLegalNav.tsx` |
+| `/audit/thanks`               | Stripe success page after checkout; noindex, not in the sitemap | `src/app/audit/thanks/page.tsx` |
 | `/hero`, `/cta`, `/articles`  | Working legacy views; noindex with canonical links to primary destinations                                       | Corresponding `src/app/*/page.tsx`                                            |
 | `/robots.txt`, `/sitemap.xml` | Production public crawling and canonical page/article discovery; staging exclusions                              | `src/app/robots.ts`, `src/app/sitemap.ts`                                     |
 | `/llms.txt`                   | Optional public machine-readable overview and FAQs; excludes private records                                     | `src/app/llms.txt/route.ts`                                                   |
