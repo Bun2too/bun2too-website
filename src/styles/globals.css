@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Hide Netlify's injected branding frame, including late injection. */
+iframe#nl-badge-frame,
+iframe[title="Powered by Netlify"] {
+  display: none !important;
+}
+
 :root {
   --bg: #111e1c;
   --surface: #182925;
@@ -1436,4 +1442,40 @@ section.hero.shell .article-art:hover {
     animation: none !important;
     transition: none !important;
   }
+}
+.audit-buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 32px;
+}
+
+.audit-buy-note,
+.audit-unavailable {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.audit-faq dt {
+  font-weight: 600;
+  margin-top: 18px;
+}
+
+.audit-faq dd {
+  margin: 6px 0 0;
+}
+
+.audit-body ul {
+  list-style: disc;
+  padding-left: 22px;
+}
+
+.audit-body ol {
+  list-style: decimal;
+  padding-left: 22px;
+}
+
+.audit-body li {
+  margin: 6px 0;
 }
