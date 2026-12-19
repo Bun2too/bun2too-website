@@ -35,16 +35,18 @@ export default function AuditPage() {
     <main id="main-content">
       <StructuredData data={pageSchema("/audit")} />
       <section className="page-header shell">
-        <p className="eyebrow">{audit.name.toUpperCase()} · {audit.price}</p>
+        <p className="eyebrow">
+          {audit.name.toUpperCase()} · {audit.price}
+        </p>
         <h1 className="page-title">
           A written review of your page&apos;s content,
           <br />
           <em>within one business day.</em>
         </h1>
         <p className="page-intro">
-          Enter your website address at checkout. We read the public page,
-          check its title, description, headings and calls to action, find
-          content gaps, and write a 30-day content plan for your site.
+          Enter your website address at checkout. We read the public page, check
+          its title, description, headings and calls to action, find content
+          gaps, and write a 30-day content plan for your site.
         </p>
         <div className="audit-buy">
           {paymentLink ? (
@@ -74,7 +76,9 @@ export default function AuditPage() {
             A written review of your headline and calls to action: what is
             clear, what is weak, and suggested rewrites.
           </li>
-          <li>Content gaps: topics and questions your page does not answer yet.</li>
+          <li>
+            Content gaps: topics and questions your page does not answer yet.
+          </li>
           <li>A 30-day content plan written for your site, week by week.</li>
           <li>
             A list of the social profiles your page links to. They are listed,
@@ -97,8 +101,10 @@ export default function AuditPage() {
 
         <h2>If we can&apos;t read your page</h2>
         <p>
-          If robots.txt blocks us, the page isn&apos;t public, or it isn&apos;t
-          a web page, we refund you in full and tell you why. See{" "}
+          If robots.txt blocks us, the page isn&apos;t public, it isn&apos;t a
+          web page, or it has too little readable text to review (fewer than 150
+          words, which often means the page loads its content with JavaScript),
+          we refund you in full and tell you why. See{" "}
           <Link href="/audit/refunds">Refunds</Link>.
         </p>
 
@@ -107,10 +113,10 @@ export default function AuditPage() {
           Bun2too&apos;s automated tools read your page, and an AI model that
           runs on Bun2too&apos;s own computer writes the review and the plan.
           Your page is not sent to an outside AI provider. Automated checks
-          confirm the report is complete and that every quote from your page
-          is really on it, and a second AI check compares the review with your
-          page before it is sent. No person reviews it. The report gives
-          suggestions, not guaranteed results.
+          confirm the report is complete and that every quote from your page is
+          really on it, and a second AI check compares the review with your page
+          before it is sent. No person reviews it. The report gives suggestions,
+          not guaranteed results.
         </p>
 
         <h2>Questions</h2>
