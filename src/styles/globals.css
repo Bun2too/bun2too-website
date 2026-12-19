@@ -1465,3 +1465,17 @@ section.hero.shell .article-art:hover {
 .audit-faq dd {
   margin: 6px 0 0;
 }
+
+.audit-body ul {
+  list-style: disc;
+  padding-left: 22px;
+}
+
+.audit-body ol {
+  list-style: decimal;
+  padding-left: 22px;
+}
+
+.audit-body li {
+  margin: 6px 0;
+}

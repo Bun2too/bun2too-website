@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function AuditThanksPage() {
   return (
-    <main id="main-content" className="section shell prose legal-page">
+    <main id="main-content" className="section shell prose legal-page audit-body">
       <p className="eyebrow">{audit.name.toUpperCase()}</p>
       <h1 className="page-title">Thank you. Your order is in.</h1>
       <p>

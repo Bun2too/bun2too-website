@@ -11,7 +11,7 @@ export default function AuditPrivacyPage() {
     <a href={`mailto:${audit.supportEmail}`}>{audit.supportEmail}</a>
   );
   return (
-    <main id="main-content" className="section shell prose legal-page">
+    <main id="main-content" className="section shell prose legal-page audit-body">
       <StructuredData data={pageSchema("/audit/privacy")} />
       <p className="eyebrow">{audit.name.toUpperCase()}</p>
       <h1 className="page-title">Audit privacy notice</h1>

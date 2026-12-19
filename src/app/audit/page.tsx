@@ -63,7 +63,7 @@ export default function AuditPage() {
         </div>
       </section>
 
-      <section className="section shell prose legal-page">
+      <section className="section shell prose legal-page audit-body">
         <h2>What you get</h2>
         <ul>
           <li>
@@ -124,7 +124,7 @@ export default function AuditPage() {
         </dl>
 
         <p>
-          Sold by {audit.seller}. Questions before you buy:{" "}
+          Sold by {audit.seller} Questions before you buy:{" "}
           <a href={`mailto:${audit.supportEmail}`}>{audit.supportEmail}</a>.
         </p>
         <AuditLegalNav />
