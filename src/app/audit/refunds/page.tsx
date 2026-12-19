@@ -10,7 +10,10 @@ export default function AuditRefundsPage() {
     <a href={`mailto:${audit.supportEmail}`}>{audit.supportEmail}</a>
   );
   return (
-    <main id="main-content" className="section shell prose legal-page audit-body">
+    <main
+      id="main-content"
+      className="section shell prose legal-page audit-body"
+    >
       <StructuredData data={pageSchema("/audit/refunds")} />
       <p className="eyebrow">{audit.name.toUpperCase()}</p>
       <h1 className="page-title">Refunds</h1>
@@ -18,7 +21,9 @@ export default function AuditRefundsPage() {
       <ul>
         <li>
           <strong>Full refund if we cannot read your page:</strong> robots.txt
-          blocks us, the page is not public, or it is not a web page. We refund
+          blocks us, the page is not public, it is not a web page, or it has too
+          little readable text to review (fewer than 150 words, which often
+          means the page loads its content with JavaScript). We refund
           automatically and tell you why.
         </li>
         <li>
@@ -30,14 +35,14 @@ export default function AuditRefundsPage() {
           on a page we can read.
         </li>
         <li>
-          Otherwise the service is complete on delivery. If you think the
-          report is wrong, write to {mail} within {audit.reviewWindowDays} days
-          and we will look at it.
+          Otherwise the service is complete on delivery. If you think the report
+          is wrong, write to {mail} within {audit.reviewWindowDays} days and we
+          will look at it.
         </li>
       </ul>
       <p>
-        Refunds go back to the card you paid with, through Stripe. Your bank
-        may take several days to show them.
+        Refunds go back to the card you paid with, through Stripe. Your bank may
+        take several days to show them.
       </p>
     </main>
   );
