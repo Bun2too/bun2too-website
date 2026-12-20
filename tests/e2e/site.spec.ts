@@ -12,11 +12,6 @@ const routes = [
   "/privacy",
   "/cookies",
   "/terms",
-  "/audit",
-  "/audit/terms",
-  "/audit/refunds",
-  "/audit/privacy",
-  "/audit/thanks",
 ];
 for (const route of routes)
   test(`renders ${route} without runtime errors or horizontal overflow`, async ({

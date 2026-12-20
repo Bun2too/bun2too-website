@@ -1443,39 +1443,3 @@ section.hero.shell .article-art:hover {
     transition: none !important;
   }
 }
-.audit-buy {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 22px;
-  margin-top: 32px;
-}
-
-.audit-buy-note,
-.audit-unavailable {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.audit-faq dt {
-  font-weight: 600;
-  margin-top: 18px;
-}
-
-.audit-faq dd {
-  margin: 6px 0 0;
-}
-
-.audit-body ul {
-  list-style: disc;
-  padding-left: 22px;
-}
-
-.audit-body ol {
-  list-style: decimal;
-  padding-left: 22px;
-}
-
-.audit-body li {
-  margin: 6px 0;
-}

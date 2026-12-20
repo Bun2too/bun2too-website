@@ -9,6 +9,14 @@ const nextConfig = {
       { protocol: "https", hostname: "images.eu.ctfassets.net", pathname: "/**" },
     ],
   },
+  // The website content audit was withdrawn on 2026-12-20 (six-millionaire D-020, D-026).
+  // Old links land on the services page; temporary so the path stays free for reuse.
+  async redirects() {
+    return [
+      { source: "/audit", destination: "/services", permanent: false },
+      { source: "/audit/:path*", destination: "/services", permanent: false },
+    ];
+  },
   async headers() {
     const canIndex =
       !["dev", "qa", "preview"].includes(process.env.SITE_ENVIRONMENT || "") &&
