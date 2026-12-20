@@ -62,3 +62,39 @@ export function getWebsitePackageMetadata(): Metadata {
     indexable,
   );
 }
+
+export function createWebsitePackagePrivateMetadata(
+  title: string,
+  description: string,
+  pathname: string,
+): Metadata {
+  const imageUrl = absoluteUrl("/website-package/og");
+  return {
+    title,
+    description,
+    alternates: { canonical: pathname },
+    robots: { index: false, follow: false },
+    openGraph: {
+      type: "website",
+      siteName: "Bun2Too",
+      locale: "en_US",
+      title,
+      description,
+      url: absoluteUrl(pathname),
+      images: [
+        {
+          url: imageUrl,
+          width: WEBSITE_PACKAGE_SHARE_IMAGE_SIZE.width,
+          height: WEBSITE_PACKAGE_SHARE_IMAGE_SIZE.height,
+          alt: WEBSITE_PACKAGE_SHARE_IMAGE_ALT,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [{ url: imageUrl, alt: WEBSITE_PACKAGE_SHARE_IMAGE_ALT }],
+    },
+  };
+}

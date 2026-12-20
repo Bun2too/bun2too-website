@@ -60,6 +60,14 @@ test("package indexing follows payment-link availability and thanks stays privat
   assert.equal(isSitemapPath("/website-package/thanks", true), false);
   assert.deepEqual(thanksMetadata.robots, { index: false, follow: false });
   assert.deepEqual(termsMetadata.robots, { index: false, follow: false });
+  for (const [metadata, title] of [
+    [termsMetadata, "Website package terms and refund policy"],
+    [thanksMetadata, "Website package written brief"],
+  ] as const) {
+    assert.equal(metadata.openGraph?.title, title);
+    assert.equal(metadata.twitter?.title, title);
+    assert.doesNotMatch(JSON.stringify(metadata), /AI engineering/i);
+  }
 });
 
 test("package social metadata is route-specific and follows indexability", () => {

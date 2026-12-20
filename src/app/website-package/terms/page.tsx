@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
+import { createWebsitePackagePrivateMetadata } from "@/lib/website-package-metadata";
 
-export const metadata: Metadata = {
-  title: "Website package terms and refund policy",
-  description:
-    "Draft terms of sale, package scope, revisions, and refund policy for Bun2too's five-page website package.",
-  alternates: { canonical: "/website-package/terms" },
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = createWebsitePackagePrivateMetadata(
+  "Website package terms and refund policy",
+  "Draft terms of sale, package scope, revisions, and refund policy for Bun2too's five-page website package.",
+  "/website-package/terms",
+);
 
 export default function WebsitePackageTermsPage() {
   return (

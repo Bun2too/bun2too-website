@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
+import { createWebsitePackagePrivateMetadata } from "@/lib/website-package-metadata";
 import IntakeForm from "./intake-form";
 
-export const metadata: Metadata = {
-  title: "Website package written brief",
-  description:
-    "Complete the written brief for your website package. The order desk checks the reference with Stripe before work starts.",
-  alternates: { canonical: "/website-package/thanks" },
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = createWebsitePackagePrivateMetadata(
+  "Website package written brief",
+  "Complete the written brief for your website package. The order desk checks the reference with Stripe before work starts.",
+  "/website-package/thanks",
+);
 
 export default async function WebsitePackageThanksPage({
   searchParams,
