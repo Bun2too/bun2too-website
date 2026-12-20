@@ -12,6 +12,12 @@ Configure Netlify hosting/Blobs, `SUPPORT_SESSION_SECRET` (at least 32 random ch
 
 Netlify supplies storage credentials at runtime. Administrators review `inquiries/` in **Netlify → site → Data & Storage → Blobs → bun2too-support**. Records contain a reference, contact details, topic, message, consent purpose/version/time, creation/expiry timestamps, and email notification status. Email is self-reported, not proof of identity. Inquiries do not enroll marketing, attach AI questions, or create a helpdesk ticket automatically. Review the store and management inbox regularly.
 
+### Website-package intake
+
+`POST /api/website-package/intake` stores a separate `website-package-intake` record under the same private `inquiries/` prefix. It accepts the Checkout session reference as an order reference, contact/business names, email, optional website URL, and a brief up to 12,000 characters; the whole JSON body is limited to 24 KiB. It requires same-origin submission, explicit purpose consent, a signed visitor, a honeypot check, Turnstile, and the support API's distributed rate limits. A request ID makes repeat submissions idempotent. Records expire after 90 days and are removed by the existing `support-retention` function. The handler uses the shared `SUPPORT_SESSION_SECRET`, Blobs and Turnstile configuration; it does not send email or expose a read/list endpoint.
+
+The return page pre-fills the reference from `session_id`, but neither that value nor a stored intake proves payment. The route records `paymentStatus: not-verified`. Lane 1's order desk must match the reference with Stripe and confirm paid status and amount before work starts. Do not copy customer intake data into source control, CI logs, GitHub comments or test fixtures.
+
 ### SES delivery to the management inbox
 
 The **Send a private inquiry** entry opens the dialog; its submit button posts JSON to `/api/support/inquiries`. It never opens a mail client. The separately labeled **Email our team directly** fallback uses the visitor's mail application and does not submit the form or include its draft.

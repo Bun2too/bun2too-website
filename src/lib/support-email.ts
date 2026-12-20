@@ -54,11 +54,16 @@ export function inquiryEmailConfig(env = process.env): MailConfig | null {
 
 type SavedInquiry = {
   reference: string;
-  name: string;
+  type?: string;
+  name?: string;
+  contactName?: string;
+  businessName?: string;
   email: string;
-  topic: string;
-  message: string;
-  consent: { version: string; givenAt: string };
+  topic?: string;
+  message?: string;
+  brief?: string;
+  orderReference?: string;
+  consent?: { version?: string; givenAt?: string };
   notification?: {
     status: "sending" | InquiryNotification;
     attemptedAt: string;
@@ -112,16 +117,14 @@ const sendSes: SendMail = async (input, config, signal) => {
 // A persisted conditional claim prevents duplicate sends on concurrent requests
 // and browser retries. SES has no idempotency key: an interrupted send remains
 // unconfirmed and requires operator review instead of blind automatic resending.
-export async function notifyInquiry(
+async function notifySavedRecord(
   store: SupportStore,
-  owner: string,
-  requestId: string,
+  key: string,
   config: MailConfig,
   signal: AbortSignal,
   send: SendMail = sendSes,
   channel: "notification" | "acknowledgment" = "notification",
 ): Promise<InquiryNotification> {
-  const key = `inquiries/${owner}/${requestId}`;
   try {
     const record = await store.read<SavedInquiry>(key);
     if (!record) throw new RequestError(503, "Saved inquiry is unavailable.");
@@ -130,6 +133,7 @@ export async function notifyInquiry(
         ? "accepted"
         : "unconfirmed";
     const data = record.data;
+    const websitePackage = data.type === "website-package-intake";
     const notification = {
       status: "sending" as const,
       attemptedAt: new Date().toISOString(),
@@ -150,32 +154,56 @@ export async function notifyInquiry(
               from: config.from,
               to: config.to,
               replyTo: data.email,
-              subject: `Bun2Too website inquiry ${data.reference}`,
-              text: [
-                `Reference: ${data.reference}`,
-                `Name: ${data.name}`,
-                `Contact email: ${data.email}`,
-                `Topic: ${data.topic}`,
-                "",
-                data.message,
-                "",
-                `Consent: respond-to-inquiry (${data.consent.version})`,
-                `Consented at: ${data.consent.givenAt}`,
-              ].join("\n"),
+              subject: websitePackage
+                ? `Website package intake ${data.reference}`
+                : `Bun2Too website inquiry ${data.reference}`,
+              text: websitePackage
+                ? [
+                    `Reference: ${data.reference}`,
+                    `Order reference: ${data.orderReference}`,
+                    `Business: ${data.businessName}`,
+                    `Contact email: ${data.email}`,
+                    "",
+                    "Written brief:",
+                    data.brief,
+                  ].join("\n")
+                : [
+                    `Reference: ${data.reference}`,
+                    `Name: ${data.name}`,
+                    `Contact email: ${data.email}`,
+                    `Topic: ${data.topic}`,
+                    "",
+                    data.message,
+                    "",
+                    `Consent: respond-to-inquiry (${data.consent?.version})`,
+                    `Consented at: ${data.consent?.givenAt}`,
+                  ].join("\n"),
             }
           : {
               from: config.from,
               to: data.email,
               replyTo: config.from,
-              subject: `Your Bun2Too inquiry ${data.reference}`,
-              text: [
-                "We have saved your inquiry for the Bun2Too team.",
-                `Reference: ${data.reference}`,
-                "Keep this reference when contacting us about your inquiry.",
-                "This acknowledgment confirms that the website saved your inquiry; it does not promise a response time.",
-                "You have not been subscribed to marketing.",
-                "Do not email passwords, payment details or other sensitive information.",
-              ].join("\n\n"),
+              subject: websitePackage
+                ? `Your website package brief ${data.reference}`
+                : `Your Bun2Too inquiry ${data.reference}`,
+              text: websitePackage
+                ? [
+                    "Bun2too's AI assistant here — this is an automated acknowledgment.",
+                    `Reference: ${data.reference}`,
+                    "Keep this reference if you contact us about your order.",
+                    "Your brief has been saved. We check payment with Stripe before work starts; this email does not confirm payment.",
+                    "The 3-business-day preview clock starts when your brief is complete. If information is missing, we will ask you for it.",
+                    "Please do not email passwords or payment details.",
+                    "You have not been subscribed to marketing.",
+                  ].join("\n\n")
+                : [
+                    "We have saved your inquiry for the Bun2Too team.",
+                    `Reference: ${data.reference}`,
+                    "Keep this reference when contacting us about your inquiry.",
+                    "This acknowledgment confirms that the website saved your inquiry; it does not promise a response time.",
+                    "You have not been subscribed to marketing.",
+                    "Do not email passwords, payment details or other sensitive information.",
+                  ].join("\n\n"),
               headers: {
                 "Auto-Submitted": "auto-replied",
                 "X-Auto-Response-Suppress": "All",
@@ -228,6 +256,36 @@ export async function notifyInquiry(
     });
     return "unconfirmed";
   }
+}
+
+export async function notifyInquiry(
+  store: SupportStore,
+  owner: string,
+  requestId: string,
+  config: MailConfig,
+  signal: AbortSignal,
+  send: SendMail = sendSes,
+  channel: "notification" | "acknowledgment" = "notification",
+): Promise<InquiryNotification> {
+  return notifySavedRecord(
+    store,
+    `inquiries/${owner}/${requestId}`,
+    config,
+    signal,
+    send,
+    channel,
+  );
+}
+
+export async function notifyWebsitePackageIntake(
+  store: SupportStore,
+  recordKey: string,
+  config: MailConfig,
+  signal: AbortSignal,
+  send: SendMail = sendSes,
+  channel: "notification" | "acknowledgment" = "notification",
+): Promise<InquiryNotification> {
+  return notifySavedRecord(store, recordKey, config, signal, send, channel);
 }
 
 export async function acknowledgeInquiry(
