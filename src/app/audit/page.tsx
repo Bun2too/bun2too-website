@@ -111,12 +111,13 @@ export default function AuditPage() {
         <h2>How the report is made</h2>
         <p>
           Bun2too&apos;s automated tools read your page, and an AI model that
-          runs on Bun2too&apos;s own computer writes the review and the plan.
-          Your page is not sent to an outside AI provider. Automated checks
-          confirm the report is complete and that every quote from your page is
-          really on it, and a second AI check compares the review with your page
-          before it is sent. No person reviews it. The report gives suggestions,
-          not guaranteed results.
+          runs on Bun2too&apos;s own computer drafts the review and the plan.
+          Before the report is sent, a second AI model, Claude by Anthropic,
+          checks the draft against your public page and may improve its wording
+          and suggested rewrites. It does not add facts that are not on your
+          page. Automated checks also confirm the report is complete and that
+          every quote from your page is really on it. No person reviews it. The
+          report gives suggestions, not guaranteed results.
         </p>
 
         <h2>Questions</h2>
