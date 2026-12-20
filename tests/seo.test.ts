@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import StructuredData from "../src/components/StructuredData";
-import { isIndexableSite, pageMetadata } from "../src/lib/seo";
+import { isIndexableSite, isSitemapPath, pageMetadata } from "../src/lib/seo";
 test("only the primary production site is eligible for indexing", () => {
   assert.equal(isIndexableSite("https://bun2too.com", "prod"), true);
   assert.equal(isIndexableSite("http://bun2too.com", "prod"), false);
@@ -29,6 +29,12 @@ test("service metadata has a canonical URL, descriptive title, and share image",
   assert.equal(data.alternates?.canonical, "https://bun2too.com/services");
   assert.match(String(data.title), /AI engineering, infrastructure/);
   assert.equal(data.twitter?.card, "summary_large_image");
+});
+test("unlisted website-package routes stay out of the public sitemap", () => {
+  assert.equal(isSitemapPath("/website-package"), false);
+  assert.equal(isSitemapPath("/website-package/terms"), false);
+  assert.equal(isSitemapPath("/website-package/thanks"), false);
+  assert.equal(isSitemapPath("/services"), true);
 });
 test("structured content cannot terminate its JSON-LD script element", () => {
   const html = renderToStaticMarkup(

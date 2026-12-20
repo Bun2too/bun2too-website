@@ -22,6 +22,8 @@ export const indexable = isIndexableSite(
 );
 export const absoluteUrl = (path: string) =>
   new URL(path, `${siteOrigin}/`).href;
+export const isSitemapPath = (path: string) =>
+  !path.startsWith("/website-package");
 export const publicPages = [
   {
     path: "/",

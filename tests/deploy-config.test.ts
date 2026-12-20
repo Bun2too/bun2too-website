@@ -30,6 +30,18 @@ function configuration() {
     SUPPORT_INQUIRY_TO_EMAIL: "manager@example.com",
   };
 }
+test("website package Payment Link is an optional public build variable", () => {
+  const key = "NEXT_PUBLIC_WEBSITE_PACKAGE_PAYMENT_LINK";
+  assert.ok(publicBuildKeys.includes(key));
+  assert.equal(privateRuntimeKeys.includes(key), false);
+  assert.equal(requiredKeys.includes(key), false);
+  assert.doesNotThrow(() =>
+    validateDeployment({
+      ...configuration(),
+      [key]: "https://buy.stripe.com/test_fixture",
+    }),
+  );
+});
 test("deployment validation rejects incomplete and mismatched configuration without echoing values", () => {
   assert.throws(() => validateDeployment({}), /Missing NETLIFY_AUTH_TOKEN/);
   const env = configuration();
