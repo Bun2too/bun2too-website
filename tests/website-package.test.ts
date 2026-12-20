@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { randomUUID } from "node:crypto";
+import nodemailer from "nodemailer";
 import {
   PACKAGE_INTAKE_MAX_BYTES,
   PACKAGE_INTAKE_RETENTION_MS,
@@ -9,7 +10,9 @@ import {
   type PackageIntake,
 } from "../src/lib/website-package-intake";
 import type { SupportStore } from "../src/lib/support";
-import { metadata as offerMetadata } from "../src/app/website-package/page";
+import { SUPPORT_COOKIE, visitor } from "../src/lib/support";
+import { POST as submitPackageIntake } from "../src/app/api/website-package/intake/route";
+import { isSitemapPath, isWebsitePackageIndexable } from "../src/lib/seo";
 import { metadata as termsMetadata } from "../src/app/website-package/terms/page";
 import { metadata as thanksMetadata } from "../src/app/website-package/thanks/page";
 
@@ -30,9 +33,168 @@ function input(overrides: Record<string, unknown> = {}) {
   };
 }
 
-test("package routes declare noindex and nofollow metadata", () => {
-  for (const metadata of [offerMetadata, termsMetadata, thanksMetadata]) {
-    assert.deepEqual(metadata.robots, { index: false, follow: false });
+test("package indexing follows payment-link availability and thanks stays private", () => {
+  assert.equal(isWebsitePackageIndexable(undefined, true), false);
+  assert.equal(isWebsitePackageIndexable("   ", true), false);
+  assert.equal(
+    isWebsitePackageIndexable("https://buy.stripe.com/test_fixture", true),
+    true,
+  );
+  assert.equal(
+    isWebsitePackageIndexable("https://buy.stripe.com/test_fixture", false),
+    false,
+  );
+  assert.equal(isSitemapPath("/website-package", false), false);
+  assert.equal(isSitemapPath("/website-package", true), true);
+  assert.equal(isSitemapPath("/website-package/thanks", true), false);
+  assert.deepEqual(thanksMetadata.robots, { index: false, follow: false });
+  assert.deepEqual(termsMetadata.robots, { index: false, follow: false });
+});
+
+test("package intake sends both SES messages once and leaves payment unverified", async (context) => {
+  const env = {
+    NODE_ENV: "test",
+    TURNSTILE_SECRET_KEY: "",
+    SUPPORT_SESSION_SECRET:
+      "fixture-inquiry-signing-key-at-least-32-characters",
+    SUPPORT_SES_SMTP_HOST: "smtp.example.invalid",
+    SUPPORT_SES_SMTP_PORT: "587",
+    SUPPORT_SES_SMTP_USERNAME: "fixture-smtp-user",
+    SUPPORT_SES_SMTP_PASSWORD: "fixture-smtp-password",
+    SUPPORT_INQUIRY_FROM_EMAIL: "sender@example.com",
+    SUPPORT_INQUIRY_TO_EMAIL: "manager@example.com",
+    NETLIFY_BLOBS_CONTEXT: Buffer.from(
+      JSON.stringify({
+        siteID: "fixture-site",
+        token: "fixture-token",
+        edgeURL: "https://storage.example.invalid",
+        uncachedEdgeURL: "https://storage.example.invalid",
+      }),
+    ).toString("base64"),
+  };
+  const previous = Object.fromEntries(
+    Object.keys(env).map((key) => [key, process.env[key]]),
+  );
+  Object.assign(process.env, env);
+  const records = new Map<string, { data: unknown; etag: string }>();
+  const oldFetch = globalThis.fetch;
+  let sequence = 0;
+  let failEmails = false;
+  const messages: Array<{ to: string; subject: string; text: string }> = [];
+  context.mock.method(nodemailer, "createTransport", () => ({
+    sendMail: async (message: {
+      to: string;
+      subject: string;
+      text: string;
+    }) => {
+      messages.push(message);
+      if (failEmails) throw new Error("fixture mail failure");
+      return { accepted: [message.to] };
+    },
+    close: () => {},
+  }));
+  globalThis.fetch = async (input, init) => {
+    const url = new URL(String(input));
+    assert.equal(url.hostname, "storage.example.invalid");
+    const key = url.pathname;
+    const old = records.get(key);
+    if (init?.method?.toLowerCase() === "get")
+      return old
+        ? Response.json(old.data, { headers: { etag: old.etag } })
+        : new Response(null, { status: 404 });
+    const headers = new Headers(init?.headers);
+    if (
+      (headers.get("if-none-match") === "*" && old) ||
+      (headers.has("if-match") && headers.get("if-match") !== old?.etag)
+    )
+      return new Response(null, { status: 412 });
+    const etag = `fixture-${++sequence}`;
+    records.set(key, { data: JSON.parse(String(init?.body)), etag });
+    return new Response(null, { headers: { etag } });
+  };
+  try {
+    const identity = visitor(
+      new Request("http://localhost:3000"),
+      env.SUPPORT_SESSION_SECRET,
+    );
+    const data = input({ email: "owner@example.com" });
+    const request = () =>
+      new Request("http://localhost:3000/api/website-package/intake", {
+        method: "POST",
+        headers: {
+          Origin: "http://localhost:3000",
+          "Content-Type": "application/json",
+          Cookie: `${SUPPORT_COOKIE}=${identity.value}`,
+        },
+        body: JSON.stringify(data),
+      });
+    const response = await submitPackageIntake(request());
+    assert.equal(response.status, 201);
+    const body = await response.json();
+    assert.equal(body.paymentStatus, "not-verified");
+    assert.equal(body.notification, "accepted");
+    assert.equal(body.acknowledgment, "accepted");
+    assert.equal(messages.length, 2);
+    const operator = messages.find(
+      (message) => message.to === "manager@example.com",
+    );
+    const buyer = messages.find(
+      (message) => message.to === "owner@example.com",
+    );
+    assert.ok(operator);
+    assert.match(operator.text, new RegExp(body.reference));
+    assert.match(operator.text, new RegExp(data.sessionId));
+    assert.match(operator.text, /Example Business/);
+    assert.match(operator.text, /owner@example\.com/);
+    assert.match(operator.text, /fictional service/);
+    assert.ok(buyer);
+    assert.match(buyer.text, /^Bun2too's AI assistant/);
+    assert.match(buyer.text, new RegExp(body.reference));
+    assert.match(buyer.text, /check payment with Stripe before work starts/);
+    assert.match(buyer.text, /does not confirm payment/);
+    assert.match(
+      buyer.text,
+      /3-business-day preview clock starts when your brief is complete/,
+    );
+    const retry = await submitPackageIntake(request());
+    assert.equal(retry.status, 201);
+    assert.equal(messages.length, 2);
+    assert.equal(records.size, 2); // Saved brief and the throttle record.
+
+    failEmails = true;
+    const failedRequestId = randomUUID();
+    const failedRequest = () =>
+      new Request("http://localhost:3000/api/website-package/intake", {
+        method: "POST",
+        headers: {
+          Origin: "http://localhost:3000",
+          "Content-Type": "application/json",
+          Cookie: `${SUPPORT_COOKIE}=${identity.value}`,
+        },
+        body: JSON.stringify({ ...data, requestId: failedRequestId }),
+      });
+    const failedResponse = await submitPackageIntake(failedRequest());
+    assert.equal(failedResponse.status, 202);
+    const failedBody = await failedResponse.json();
+    assert.equal(failedBody.notification, "unconfirmed");
+    assert.equal(failedBody.acknowledgment, "unconfirmed");
+    assert.equal(failedBody.paymentStatus, "not-verified");
+    const savedFailedBrief = [...records.values()].find(
+      (record) =>
+        (record.data as Record<string, unknown>).orderReference ===
+        data.sessionId,
+    );
+    assert.ok(savedFailedBrief, "mail failure must not remove the saved brief");
+    const countAfterFailure = messages.length;
+    const failedRetry = await submitPackageIntake(failedRequest());
+    assert.equal(failedRetry.status, 202);
+    assert.equal(messages.length, countAfterFailure);
+  } finally {
+    globalThis.fetch = oldFetch;
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
   }
 });
 

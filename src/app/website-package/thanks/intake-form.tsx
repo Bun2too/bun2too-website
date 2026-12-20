@@ -57,8 +57,12 @@ export default function IntakeForm({ sessionId }: { sessionId: string }) {
           data.error || "We could not save your brief. Please try again.",
         );
       setReference(data.reference);
+      const mailConfirmed =
+        data.notification === "accepted" && data.acknowledgment === "accepted";
       setStatus(
-        "Your brief is stored. The order desk will check the reference with Stripe before work starts.",
+        mailConfirmed
+          ? "Your brief is stored. The order desk will check the reference with Stripe before work starts."
+          : "Your brief is stored, but the email notice is unconfirmed. The order desk will check the reference with Stripe before work starts.",
       );
       formElement.reset();
     } catch (caught) {
@@ -141,7 +145,8 @@ export default function IntakeForm({ sessionId }: { sessionId: string }) {
       </label>
       <p className="package-small">
         The brief is stored privately for up to 90 days and is not used for
-        marketing. See the <a href="/privacy">privacy notice</a>.
+        marketing. See the <a href="/privacy">privacy notice</a> and the{" "}
+        <a href="/website-package/terms">package terms and refund policy</a>.
       </p>
       <label className="package-honeypot" aria-hidden="true">
         Leave this field empty

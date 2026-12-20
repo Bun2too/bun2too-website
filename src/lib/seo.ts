@@ -22,8 +22,19 @@ export const indexable = isIndexableSite(
 );
 export const absoluteUrl = (path: string) =>
   new URL(path, `${siteOrigin}/`).href;
-export const isSitemapPath = (path: string) =>
-  !path.startsWith("/website-package");
+export const isWebsitePackageIndexable = (
+  paymentLink: string | undefined,
+  siteIsIndexable = indexable,
+) => Boolean(paymentLink?.trim()) && siteIsIndexable;
+export const isSitemapPath = (
+  path: string,
+  packageIndexable = isWebsitePackageIndexable(
+    process.env.NEXT_PUBLIC_WEBSITE_PACKAGE_PAYMENT_LINK,
+  ),
+) =>
+  path === "/website-package"
+    ? packageIndexable
+    : !path.startsWith("/website-package");
 export const publicPages = [
   {
     path: "/",

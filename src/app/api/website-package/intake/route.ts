@@ -8,6 +8,11 @@ import {
 } from "@/lib/support-api";
 import { supportDeadline } from "@/lib/support-deadline";
 import {
+  inquiryEmailConfig,
+  notifyWebsitePackageIntake,
+  type InquiryNotification,
+} from "@/lib/support-email";
+import {
   PACKAGE_INTAKE_MAX_BYTES,
   parsePackageIntake,
   savePackageIntake,
@@ -61,11 +66,52 @@ export async function POST(request: Request) {
           signal,
           "Your brief could not be saved in time. Please try again.",
         );
+        let notification: InquiryNotification = "unconfirmed";
+        let acknowledgment: InquiryNotification = "unconfirmed";
+        const mailConfig = inquiryEmailConfig();
+        if (mailConfig) {
+          const recordKey = `inquiries/website-package/${identity.owner}/${intake.requestId}`;
+          notification = await supportDeadline(
+            (mailSignal) =>
+              notifyWebsitePackageIntake(
+                store,
+                recordKey,
+                mailConfig,
+                mailSignal,
+                undefined,
+                "notification",
+              ),
+            12000,
+            signal,
+            "The brief was saved, but its email notice is not confirmed.",
+          ).catch(() => "unconfirmed");
+          acknowledgment = await supportDeadline(
+            (mailSignal) =>
+              notifyWebsitePackageIntake(
+                store,
+                recordKey,
+                mailConfig,
+                mailSignal,
+                undefined,
+                "acknowledgment",
+              ),
+            12000,
+            signal,
+            "The brief was saved, but its email notice is not confirmed.",
+          ).catch(() => "unconfirmed");
+        }
         return supportResponse(
-          { reference, paymentStatus: "not-verified" },
+          {
+            reference,
+            paymentStatus: "not-verified",
+            notification,
+            acknowledgment,
+          },
           request,
           identity,
-          201,
+          notification === "accepted" && acknowledgment === "accepted"
+            ? 201
+            : 202,
         );
       },
       24000,

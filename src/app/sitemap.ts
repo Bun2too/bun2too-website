@@ -1,12 +1,25 @@
 import type { MetadataRoute } from "next";
 import { getInsights } from "@/lib/insights";
-import { absoluteUrl, indexable, isSitemapPath } from "@/lib/seo";
+import {
+  absoluteUrl,
+  indexable,
+  isSitemapPath,
+  isWebsitePackageIndexable,
+} from "@/lib/seo";
 import { getCmsPages } from "@/lib/contentful";
 export const revalidate = 300;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!indexable) return [];
   const pages: MetadataRoute.Sitemap = (await getCmsPages())
-    .filter((page) => isSitemapPath(page.path))
+    .filter((page) =>
+      isSitemapPath(
+        page.path,
+        isWebsitePackageIndexable(
+          process.env.NEXT_PUBLIC_WEBSITE_PACKAGE_PAYMENT_LINK,
+          indexable,
+        ),
+      ),
+    )
     .map((page) => ({ url: absoluteUrl(page.path) }));
   try {
     const articles = await getInsights();
