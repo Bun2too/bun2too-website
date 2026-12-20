@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
 import { createWebsitePackagePrivateMetadata } from "@/lib/website-package-metadata";
+import {
+  getWebsitePackageTermsState,
+  websitePackageTermsDescription,
+  websitePackageTermsNotice,
+} from "@/lib/website-package-terms";
+
+const termsState = getWebsitePackageTermsState();
+const termsDescription = websitePackageTermsDescription(termsState);
 
 export const metadata: Metadata = createWebsitePackagePrivateMetadata(
   "Website package terms and refund policy",
-  "Draft terms of sale, package scope, revisions, and refund policy for Bun2too's five-page website package.",
+  termsDescription,
   "/website-package/terms",
 );
 
@@ -12,10 +20,12 @@ export default function WebsitePackageTermsPage() {
     <main id="main-content" className="shell package-terms">
       <p className="package-eyebrow">Website launch package</p>
       <h1>Terms of sale and refund policy</h1>
-      <p className="package-draft-note">
-        Draft for review. This is not legal advice. These terms apply to the
-        website launch package; the website terms apply to the rest of
-        bun2too.com.
+      <p
+        className={
+          termsState.isDraft ? "package-draft-note" : "package-effective-date"
+        }
+      >
+        {websitePackageTermsNotice(termsState)}
       </p>
 
       <h2>Terms of sale</h2>

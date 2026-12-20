@@ -197,7 +197,8 @@ figcaption,
 
 .package-ai-note,
 .package-small,
-.package-draft-note {
+.package-draft-note,
+.package-effective-date {
   max-width: 620px;
   margin-top: 20px;
   font-size: 13px;

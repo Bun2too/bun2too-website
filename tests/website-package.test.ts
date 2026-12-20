@@ -26,6 +26,11 @@ import {
   WEBSITE_PACKAGE_SHARE_IMAGE_ALT,
   WEBSITE_PACKAGE_SHARE_IMAGE_SIZE,
 } from "../src/lib/website-package-metadata";
+import {
+  createWebsitePackageTermsState,
+  websitePackageTermsDescription,
+  websitePackageTermsNotice,
+} from "../src/lib/website-package-terms";
 
 function input(overrides: Record<string, unknown> = {}) {
   return {
@@ -60,6 +65,8 @@ test("package indexing follows payment-link availability and thanks stays privat
   assert.equal(isSitemapPath("/website-package/thanks", true), false);
   assert.deepEqual(thanksMetadata.robots, { index: false, follow: false });
   assert.deepEqual(termsMetadata.robots, { index: false, follow: false });
+  assert.match(String(termsMetadata.description), /^Draft terms of sale/);
+  assert.match(JSON.stringify(termsMetadata), /Draft terms of sale/);
   for (const [metadata, title] of [
     [termsMetadata, "Website package terms and refund policy"],
     [thanksMetadata, "Website package written brief"],
@@ -68,6 +75,45 @@ test("package indexing follows payment-link availability and thanks stays privat
     assert.equal(metadata.twitter?.title, title);
     assert.doesNotMatch(JSON.stringify(metadata), /AI engineering/i);
   }
+});
+
+test("package terms stay draft without Buy and become effective only with a valid date", () => {
+  const draft = createWebsitePackageTermsState(undefined, undefined);
+  assert.deepEqual(draft, { isDraft: true, effectiveDate: undefined });
+  assert.equal(
+    websitePackageTermsNotice(draft),
+    "Draft for review. This is not legal advice. These terms apply to the website launch package; the website terms apply to the rest of bun2too.com.",
+  );
+  assert.equal(
+    websitePackageTermsDescription(draft),
+    "Draft terms of sale, package scope, revisions, and refund policy for Bun2too's five-page website package.",
+  );
+
+  const live = createWebsitePackageTermsState(
+    "https://buy.stripe.com/test_fixture",
+    "2026-12-21",
+  );
+  assert.deepEqual(live, { isDraft: false, effectiveDate: "2026-12-21" });
+  assert.equal(
+    websitePackageTermsNotice(live),
+    "Effective: 2026-12-21. These terms apply to the website launch package; the website terms apply to the rest of bun2too.com.",
+  );
+  assert.equal(
+    websitePackageTermsDescription(live),
+    "Terms of sale, package scope, revisions, and refund policy for Bun2too's five-page website package.",
+  );
+  assert.throws(
+    () =>
+      createWebsitePackageTermsState(
+        "https://buy.stripe.com/test_fixture",
+        undefined,
+      ),
+    /NEXT_PUBLIC_WEBSITE_PACKAGE_TERMS_EFFECTIVE is required when NEXT_PUBLIC_WEBSITE_PACKAGE_PAYMENT_LINK is set/,
+  );
+  assert.throws(
+    () => createWebsitePackageTermsState(undefined, "2026-02-30"),
+    /must be a valid date in YYYY-MM-DD format/,
+  );
 });
 
 test("package social metadata is route-specific and follows indexability", () => {

@@ -30,16 +30,37 @@ function configuration() {
     SUPPORT_INQUIRY_TO_EMAIL: "manager@example.com",
   };
 }
-test("website package Payment Link is an optional public build variable", () => {
-  const key = "NEXT_PUBLIC_WEBSITE_PACKAGE_PAYMENT_LINK";
-  assert.ok(publicBuildKeys.includes(key));
-  assert.equal(privateRuntimeKeys.includes(key), false);
-  assert.equal(requiredKeys.includes(key), false);
+test("website package payment and effective-date settings are optional public build variables", () => {
+  const paymentLinkKey = "NEXT_PUBLIC_WEBSITE_PACKAGE_PAYMENT_LINK";
+  const effectiveDateKey = "NEXT_PUBLIC_WEBSITE_PACKAGE_TERMS_EFFECTIVE";
+  for (const key of [paymentLinkKey, effectiveDateKey]) {
+    assert.ok(publicBuildKeys.includes(key));
+    assert.equal(privateRuntimeKeys.includes(key), false);
+    assert.equal(requiredKeys.includes(key), false);
+  }
+  assert.doesNotThrow(() => validateDeployment(configuration()));
+  assert.throws(
+    () =>
+      validateDeployment({
+        ...configuration(),
+        [paymentLinkKey]: "https://buy.stripe.com/test_fixture",
+      }),
+    /NEXT_PUBLIC_WEBSITE_PACKAGE_TERMS_EFFECTIVE is required when NEXT_PUBLIC_WEBSITE_PACKAGE_PAYMENT_LINK is set/,
+  );
   assert.doesNotThrow(() =>
     validateDeployment({
       ...configuration(),
-      [key]: "https://buy.stripe.com/test_fixture",
+      [paymentLinkKey]: "https://buy.stripe.com/test_fixture",
+      [effectiveDateKey]: "2026-12-21",
     }),
+  );
+  assert.throws(
+    () =>
+      validateDeployment({
+        ...configuration(),
+        [effectiveDateKey]: "2026-02-30",
+      }),
+    /must be a valid date in YYYY-MM-DD format/,
   );
 });
 test("deployment validation rejects incomplete and mismatched configuration without echoing values", () => {
