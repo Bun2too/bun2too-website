@@ -78,30 +78,6 @@ export const publicPages = [
       "Manage necessary storage, optional reading preferences, Google Analytics, and marketing choices on Bun2Too. Optional categories start off.",
   },
   {
-    path: "/audit",
-    title: "Website content audit: $149, delivered within one business day",
-    description:
-      "A written, AI-made review of one public page of your website: headline and call-to-action review, content gaps, and a 30-day content plan. $149, no subscription.",
-  },
-  {
-    path: "/audit/terms",
-    title: "Website content audit: terms of sale",
-    description:
-      "Terms of sale for Bun2too, Inc.'s website content audit: service, price, delivery, AI-generated content, refunds, liability, and Texas law.",
-  },
-  {
-    path: "/audit/refunds",
-    title: "Website content audit: refunds",
-    description:
-      "When the website content audit is refunded in full, when you get a free re-run, and how to ask about a report.",
-  },
-  {
-    path: "/audit/privacy",
-    title: "Website content audit: privacy notice",
-    description:
-      "What the website content audit collects, why, who processes it, how long it is kept, and how to ask for deletion.",
-  },
-  {
     path: "/terms",
     title: "Website terms & conditions",
     description:

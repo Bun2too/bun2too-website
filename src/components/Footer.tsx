@@ -24,7 +24,6 @@ export default function Footer({ content }: { content: CmsSite }) {
               {action.label}
             </Link>
           ))}
-          <Link href="/audit">Website content audit</Link>
         </div>
       </div>
       <div className="footer-bottom">
