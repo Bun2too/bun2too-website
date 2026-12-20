@@ -82,12 +82,20 @@ export default function WebsitePackagePage() {
             <li>Responsive layout for phones, tablets and desktop.</li>
             <li>Page titles, descriptions, sitemap and robots.txt.</li>
             <li>
-              Automated accessibility scan and one contact form prepared for
-              your chosen provider.
+              Automated WCAG 2.1 A/AA accessibility scan with zero axe
+              violations at handover. This is not a legal compliance
+              certificate.
             </li>
+            <li>
+              One contact form prepared for a free form service in your name. It
+              is connected and tested after you choose the provider and complete
+              its setup.
+            </li>
+            <li>Analytics hookup when you provide your analytics ID.</li>
             <li>Two rounds of written, in-scope revisions.</li>
             <li>
-              Source files and a handover guide for hosting in your account.
+              Source files and a handover guide to host for free in your own
+              account. No lock-in.
             </li>
           </ul>
         </article>
@@ -137,13 +145,52 @@ export default function WebsitePackagePage() {
           </li>
           <li>
             <strong>Send written changes.</strong> Two consolidated rounds are
-            included.
+            included. We return each set of changes within one business day.
           </li>
           <li>
             <strong>Take the files and host them.</strong> We send the handover
             pack; you choose whether and where to publish.
           </li>
         </ol>
+        <p className="package-timeline-note">
+          Most sites are done within five business days of a complete brief.
+          Your reply times add to this.
+        </p>
+      </section>
+
+      <section className="package-refunds" aria-labelledby="refunds-title">
+        <h2 id="refunds-title">Refunds, in short</h2>
+        <ul>
+          <li>Before your first preview: a full refund.</li>
+          <li>
+            If the site still misses the written scope after both revision
+            rounds: a full refund. Ask within five business days of the final
+            preview.
+          </li>
+          <li>
+            After the first preview and before handover, for any other reason:
+            50% back.
+          </li>
+          <li>
+            After handover: no refund; defects are fixed free for 14 days.
+          </li>
+          <li>
+            If we miss the three-business-day preview time on our side: a full
+            refund on request.
+          </li>
+        </ul>
+        <a className="package-terms-link" href="/website-package/terms">
+          Read the full terms and refund policy
+        </a>
+      </section>
+
+      <section className="package-questions" aria-labelledby="questions-title">
+        <h2 id="questions-title">Questions before you buy?</h2>
+        <p>
+          Write to <a href="mailto:support@bun2too.com">support@bun2too.com</a>.
+          Bun2too’s AI assistant answers in writing, usually within one business
+          day.
+        </p>
       </section>
     </main>
   );

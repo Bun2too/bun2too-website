@@ -190,8 +190,10 @@ async function notifySavedRecord(
                 ? [
                     "Bun2too's AI assistant here — this is an automated acknowledgment.",
                     `Reference: ${data.reference}`,
+                    "Keep this reference if you contact us about your order.",
                     "Your brief has been saved. We check payment with Stripe before work starts; this email does not confirm payment.",
                     "The 3-business-day preview clock starts when your brief is complete. If information is missing, we will ask you for it.",
+                    "Please do not email passwords or payment details.",
                     "You have not been subscribed to marketing.",
                   ].join("\n\n")
                 : [

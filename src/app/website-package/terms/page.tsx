@@ -30,13 +30,15 @@ export default function WebsitePackageTermsPage() {
           based on text you approve, one form prepared for a provider you
           choose, and a handover pack. Booking, payments, shops, extra pages,
           custom backends and other integrations are excluded from the $995
-          package. After handover, one standard extra page using the delivered
-          design and buyer-provided facts/assets may be purchased separately for
-          $149. It does not include a new feature or integration. The delivered
-          files are yours to host in your account. The form is connected and
-          tested only after you choose a provider and provide the required setup
-          through an approved secure method; otherwise the handover includes
-          form-ready markup and notes.
+          package. After handover, one standard extra page costs $149, ordered
+          and paid for separately. It follows the delivered site’s design and
+          uses facts and assets you supply with clear rights. It adds no new
+          feature or integration, includes one written revision, and is a
+          separate order under these terms. The delivered files are yours to
+          host in your own account. The form is connected and tested live only
+          after you choose a provider and give us the required setup through an
+          approved, secure method; otherwise the handover includes form-ready
+          markup and setup notes.
         </li>
         <li>
           <strong>Price and payment.</strong> $995 USD, paid in full through
@@ -46,10 +48,12 @@ export default function WebsitePackageTermsPage() {
         <li>
           <strong>Your brief and materials.</strong> You provide accurate facts,
           text, logos and images and confirm you have rights to use them. We do
-          not invent facts, certifications, endorsements, customer counts or
-          results. We may omit claims or assets where accuracy, evidence or
+          not invent facts about your business or create or imply
+          certifications, endorsements, customer counts or results you have not
+          supported. We may omit claims or assets where accuracy, evidence or
           permission is unclear. We do not use another business’s logo or photos
-          without documented permission.
+          without documented permission. We use assets you own or are licensed
+          to use, or an original text or design treatment.
         </li>
         <li>
           <strong>Delivery.</strong> We aim to send a private preview within
@@ -65,7 +69,8 @@ export default function WebsitePackageTermsPage() {
           changes. Out-of-scope requests do not use a round. If feedback is too
           vague to act on, we ask one written clarifying question; the
           one-business-day revision clock starts when we have a specific,
-          in-scope list. Additional work needs a separate written agreement.
+          in-scope list. Work beyond the scope or beyond two rounds needs a
+          separate written agreement and is not started under this order.
         </li>
         <li>
           <strong>Acceptance and ownership.</strong> When you approve the final
@@ -78,8 +83,9 @@ export default function WebsitePackageTermsPage() {
           <strong>AI-made work.</strong> Bun2too’s AI agents write, check and
           prepare the site using automated tools. No person reviews it before
           you see it. You review each preview and decide in writing whether it
-          is acceptable. Bun2too does not publish the site for you. Check the
-          content before publishing.
+          is acceptable. Bun2too does not publish the site for you; you decide
+          whether and where to publish the files. Check the content before
+          publishing.
         </li>
         <li>
           <strong>No guarantee of results.</strong> We do not promise traffic,
@@ -162,7 +168,12 @@ export default function WebsitePackageTermsPage() {
         <li>
           Refunds go to the original card through Stripe within one business day
           of your request. We confirm the exact amount and Stripe status in
-          writing. Your bank may take 5–10 days to show it.
+          writing. Stripe says a refund usually appears on your statement about
+          5–10 business days after it is issued, depending on your bank. See{" "}
+          <a href="https://support.stripe.com/questions/how-to-refund-a-customer">
+            Stripe’s refund timing guidance
+          </a>
+          .
         </li>
         <li>
           Ask at <a href="mailto:support@bun2too.com">support@bun2too.com</a>.

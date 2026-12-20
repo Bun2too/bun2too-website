@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { randomUUID } from "node:crypto";
 import nodemailer from "nodemailer";
+import { renderToStaticMarkup } from "react-dom/server";
 import {
   PACKAGE_INTAKE_MAX_BYTES,
   PACKAGE_INTAKE_RETENTION_MS,
@@ -15,6 +16,8 @@ import { POST as submitPackageIntake } from "../src/app/api/website-package/inta
 import { isSitemapPath, isWebsitePackageIndexable } from "../src/lib/seo";
 import { metadata as termsMetadata } from "../src/app/website-package/terms/page";
 import { metadata as thanksMetadata } from "../src/app/website-package/thanks/page";
+import WebsitePackagePage from "../src/app/website-package/page";
+import WebsitePackageTermsPage from "../src/app/website-package/terms/page";
 
 function input(overrides: Record<string, unknown> = {}) {
   return {
@@ -49,6 +52,41 @@ test("package indexing follows payment-link availability and thanks stays privat
   assert.equal(isSitemapPath("/website-package/thanks", true), false);
   assert.deepEqual(thanksMetadata.robots, { index: false, follow: false });
   assert.deepEqual(termsMetadata.robots, { index: false, follow: false });
+});
+
+test("package page includes the approved timeline, delivery scope, refund summary and support line", () => {
+  const html = renderToStaticMarkup(WebsitePackagePage());
+  for (const copy of [
+    "Automated WCAG 2.1 A/AA accessibility scan with zero axe violations at handover.",
+    "This is not a legal compliance certificate.",
+    "form service in your name.",
+    "connected and tested after you choose the provider and complete its setup.",
+    "Analytics hookup when you provide your analytics ID.",
+    "within one business day",
+    "within five business days of a complete brief",
+    "Your reply times add to this.",
+    "host for free in your own account. No lock-in.",
+    "support@bun2too.com",
+    "usually within one business day",
+    "Before your first preview: a full refund.",
+    "for any other reason: 50% back.",
+  ])
+    assert.ok(html.includes(copy), `expected package copy: ${copy}`);
+  assert.doesNotMatch(html, /See a sample site/);
+});
+
+test("package terms contain the amended add-on, rights, revision, publication and refund details", () => {
+  const html = renderToStaticMarkup(WebsitePackageTermsPage());
+  for (const copy of [
+    "includes one written revision, and is a separate order under these terms",
+    "create or imply certifications",
+    "We use assets you own or are licensed to use, or an original text or design treatment.",
+    "is not started under this order.",
+    "you decide whether and where to publish the files.",
+    "about 5–10 business days after it is issued, depending on your bank.",
+    "Stripe’s refund timing guidance",
+  ])
+    assert.ok(html.includes(copy), `expected terms copy: ${copy}`);
 });
 
 test("package intake sends both SES messages once and leaves payment unverified", async (context) => {
@@ -152,6 +190,8 @@ test("package intake sends both SES messages once and leaves payment unverified"
     assert.match(buyer.text, new RegExp(body.reference));
     assert.match(buyer.text, /check payment with Stripe before work starts/);
     assert.match(buyer.text, /does not confirm payment/);
+    assert.match(buyer.text, /Keep this reference/);
+    assert.match(buyer.text, /do not email passwords or payment details/i);
     assert.match(
       buyer.text,
       /3-business-day preview clock starts when your brief is complete/,
