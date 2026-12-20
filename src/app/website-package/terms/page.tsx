@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Website package terms and refunds",
+  title: "Website package terms and refund policy",
+  description:
+    "Draft terms of sale, package scope, revisions, and refund policy for Bun2too's five-page website package.",
   alternates: { canonical: "/website-package/terms" },
   robots: { index: false, follow: false },
 };

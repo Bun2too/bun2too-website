@@ -18,6 +18,14 @@ import { metadata as termsMetadata } from "../src/app/website-package/terms/page
 import { metadata as thanksMetadata } from "../src/app/website-package/thanks/page";
 import WebsitePackagePage from "../src/app/website-package/page";
 import WebsitePackageTermsPage from "../src/app/website-package/terms/page";
+import { createWebsitePackageMetadata } from "../src/lib/website-package-metadata";
+import {
+  GET as packageShareImage,
+} from "../src/app/website-package/og/route";
+import {
+  WEBSITE_PACKAGE_SHARE_IMAGE_ALT,
+  WEBSITE_PACKAGE_SHARE_IMAGE_SIZE,
+} from "../src/lib/website-package-metadata";
 
 function input(overrides: Record<string, unknown> = {}) {
   return {
@@ -52,6 +60,41 @@ test("package indexing follows payment-link availability and thanks stays privat
   assert.equal(isSitemapPath("/website-package/thanks", true), false);
   assert.deepEqual(thanksMetadata.robots, { index: false, follow: false });
   assert.deepEqual(termsMetadata.robots, { index: false, follow: false });
+});
+
+test("package social metadata is route-specific and follows indexability", () => {
+  const hidden = createWebsitePackageMetadata(undefined, true);
+  const visible = createWebsitePackageMetadata(
+    "https://buy.stripe.com/test_fixture",
+    true,
+  );
+  const globallyHidden = createWebsitePackageMetadata(
+    "https://buy.stripe.com/test_fixture",
+    false,
+  );
+
+  assert.equal(hidden.robots?.index, false);
+  assert.equal(visible.robots?.index, true);
+  assert.equal(globallyHidden.robots?.index, false);
+  assert.equal(
+    visible.openGraph?.title,
+    "A five-page website for your business, built in a week",
+  );
+  assert.equal(visible.openGraph?.url, "https://bun2too.com/website-package");
+  assert.doesNotMatch(JSON.stringify(visible), /AI engineering/i);
+  assert.equal(visible.twitter?.card, "summary_large_image");
+  assert.equal(visible.openGraph?.images?.[0].width, 1200);
+  assert.equal(visible.openGraph?.images?.[0].height, 630);
+  assert.equal(visible.openGraph?.images?.[0].alt, WEBSITE_PACKAGE_SHARE_IMAGE_ALT);
+  assert.deepEqual(WEBSITE_PACKAGE_SHARE_IMAGE_SIZE, { width: 1200, height: 630 });
+});
+
+test("package social image route returns a 1200 by 630 PNG", async () => {
+  const response = await packageShareImage();
+  assert.match(response.headers.get("content-type") ?? "", /image\/png/);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  assert.equal(bytes.readUInt32BE(16), 1200);
+  assert.equal(bytes.readUInt32BE(20), 630);
 });
 
 test("package page includes the approved timeline, delivery scope, refund summary and support line", () => {

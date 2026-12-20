@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
-import { indexable, isWebsitePackageIndexable } from "@/lib/seo";
+import { getWebsitePackageMetadata } from "@/lib/website-package-metadata";
 
 const paymentLink =
   process.env.NEXT_PUBLIC_WEBSITE_PACKAGE_PAYMENT_LINK?.trim();
+
 export function generateMetadata(): Metadata {
-  const routeIndexable = isWebsitePackageIndexable(paymentLink, indexable);
-  return {
-    title: "Five-page website package",
-    description: "A fixed-scope website package, built by Bun2too AI agents.",
-    alternates: { canonical: "/website-package" },
-    robots: { index: routeIndexable, follow: routeIndexable },
-  };
+  return getWebsitePackageMetadata();
 }
 
 export default function WebsitePackagePage() {

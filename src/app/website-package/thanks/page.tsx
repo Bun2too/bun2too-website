@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import IntakeForm from "./intake-form";
 
 export const metadata: Metadata = {
-  title: "Website package intake",
+  title: "Website package written brief",
+  description:
+    "Complete the written brief for your website package. The order desk checks the reference with Stripe before work starts.",
   alternates: { canonical: "/website-package/thanks" },
   robots: { index: false, follow: false },
 };
