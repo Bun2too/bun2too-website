@@ -11,13 +11,17 @@ export default function AuditPrivacyPage() {
     <a href={`mailto:${audit.supportEmail}`}>{audit.supportEmail}</a>
   );
   return (
-    <main id="main-content" className="section shell prose legal-page audit-body">
+    <main
+      id="main-content"
+      className="section shell prose legal-page audit-body"
+    >
       <StructuredData data={pageSchema("/audit/privacy")} />
       <p className="eyebrow">{audit.name.toUpperCase()}</p>
       <h1 className="page-title">Audit privacy notice</h1>
       <p>
         This notice covers the {audit.name}. The site-wide{" "}
-        <Link href="/privacy">privacy notice</Link> covers the rest of this site.
+        <Link href="/privacy">privacy notice</Link> covers the rest of this
+        site.
       </p>
       <AuditLegalNav />
 
@@ -31,16 +35,21 @@ export default function AuditPrivacyPage() {
 
       <h2>Why</h2>
       <p>
-        To produce and deliver your report, to send your receipt, and to
-        handle refunds and support.
+        To produce and deliver your report, to send your receipt, and to handle
+        refunds and support.
       </p>
 
       <h2>Who processes it for us</h2>
       <ul>
         <li>Stripe, for payments.</li>
         <li>
-          An AI model that runs on Bun2too&apos;s own computer writes the
-          review. Your page is not sent to an outside AI provider.
+          An AI model that runs on Bun2too&apos;s own computer drafts the
+          review.
+        </li>
+        <li>
+          Anthropic (Claude), which checks the draft against your page before it
+          is sent. It receives your page&apos;s public text and the draft
+          report, not your email address or payment details.
         </li>
         <li>An email delivery service, to send the report.</li>
       </ul>
