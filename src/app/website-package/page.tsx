@@ -26,15 +26,6 @@ export default function WebsitePackagePage() {
         <a className="package-terms-link" href="/website-package/terms">
           Read the package terms and refund policy
         </a>
-        {paymentLink ? (
-          <a className="package-buy" href={paymentLink}>
-            Buy the website package
-          </a>
-        ) : (
-          <button className="package-buy" type="button" disabled>
-            Not yet available
-          </button>
-        )}
         <p className="package-ai-note">
           Built by AI agents. No person reviews the work before you see it. You
           review each preview and decide whether to publish the files.
@@ -110,6 +101,110 @@ export default function WebsitePackagePage() {
             </li>
           </ul>
         </article>
+      </section>
+
+      <section className="package-samples" aria-labelledby="samples-title">
+        <div className="package-samples-intro">
+          <p className="package-eyebrow">Examples</p>
+          <h2 id="samples-title">Sample sites</h2>
+          <p>
+            Fictional sample businesses, built by Bun2too&apos;s AI agents from
+            written briefs. Not client work.
+          </p>
+        </div>
+        <div className="package-samples-grid">
+          <article className="package-sample-card">
+            <img
+              src="/website-package/samples/cedarline.webp"
+              width={720}
+              height={405}
+              loading="lazy"
+              alt="Home page preview for Cedarline Painting Co., a fictional painting business"
+            />
+            <div>
+              <h3>Cedarline Painting Co.</h3>
+              <p className="package-sample-type">Home-services painting</p>
+              <p>
+                The brief covers interior rooms, trim, small exterior projects
+                and calls for free estimates.
+              </p>
+              <p className="package-sample-disclosure">
+                Fictional sample, not client work.
+              </p>
+            </div>
+          </article>
+          <article className="package-sample-card">
+            <img
+              src="/website-package/samples/stillwater.webp"
+              width={720}
+              height={405}
+              loading="lazy"
+              alt="Home page preview for Stillwater Movement Studio, a fictional movement class studio"
+            />
+            <div>
+              <h3>Stillwater Movement Studio</h3>
+              <p className="package-sample-type">Movement studio</p>
+              <p>
+                The brief describes class formats, what to bring and a general
+                weekly schedule.
+              </p>
+              <p className="package-sample-disclosure">
+                Fictional sample, not client work.
+              </p>
+            </div>
+          </article>
+          <article className="package-sample-card">
+            <img
+              src="/website-package/samples/copperline.webp"
+              width={720}
+              height={405}
+              loading="lazy"
+              alt="Home page preview for Copperline Instrument Care, a fictional instrument service business"
+            />
+            <div>
+              <h3>Copperline Instrument Care</h3>
+              <p className="package-sample-type">Instrument services</p>
+              <p>
+                The brief covers probe calibration, gauge verification and an
+                instrument inventory worksheet.
+              </p>
+              <p className="package-sample-disclosure">
+                Fictional sample, not client work.
+              </p>
+            </div>
+          </article>
+          <article className="package-sample-card">
+            <img
+              src="/website-package/samples/pineglass.webp"
+              width={720}
+              height={405}
+              loading="lazy"
+              alt="Home page preview for Pineglass Batch Support, a fictional packaging support business"
+            />
+            <div>
+              <h3>Pineglass Batch Support</h3>
+              <p className="package-sample-type">Packaging support</p>
+              <p>
+                The brief covers packaging inventory worksheets, line
+                observations and short-run kitting instructions.
+              </p>
+              <p className="package-sample-disclosure">
+                Fictional sample, not client work.
+              </p>
+            </div>
+          </article>
+        </div>
+        <p className="package-samples-buy">
+          {paymentLink ? (
+            <a className="package-buy" href={paymentLink}>
+              Buy the website package
+            </a>
+          ) : (
+            <button className="package-buy" type="button" disabled>
+              Not yet available
+            </button>
+          )}
+        </p>
       </section>
 
       <section className="package-aftercare" aria-labelledby="aftercare-title">
