@@ -21,6 +21,9 @@ Contentful owns published public page content and block composition through seve
 | `/privacy`                    | Identity, consent, provider, inquiry data and retention explanation                                      | `src/app/privacy/page.tsx`                                                    |
 | `/cookies`                    | Storage inventory and preference settings entry | `src/app/cookies/page.tsx`, `src/components/CookieConsent.tsx` |
 | `/terms`                      | Website-use terms for Bun2too, Inc., including AI limitations and Texas venue | `src/app/terms/page.tsx` |
+| `/website-package`            | Unlisted, noindex fixed-scope website package offer; Buy is disabled without an explicitly configured public Stripe link | `src/app/website-package/page.tsx` |
+| `/website-package/terms`      | Package terms and refund table, noindex and linked from the offer page | `src/app/website-package/terms/page.tsx` |
+| `/website-package/thanks`     | Checkout return and written intake; session reference is not payment evidence | `src/app/website-package/thanks/page.tsx` |
 | `/hero`, `/cta`, `/articles`  | Working legacy views; noindex with canonical links to primary destinations                                       | Corresponding `src/app/*/page.tsx`                                            |
 | `/robots.txt`, `/sitemap.xml` | Production public crawling and canonical page/article discovery; staging exclusions                              | `src/app/robots.ts`, `src/app/sitemap.ts`                                     |
 | `/llms.txt`                   | Optional public machine-readable overview and FAQs; excludes private records                                     | `src/app/llms.txt/route.ts`                                                   |
@@ -38,6 +41,7 @@ The current canonical article experience is **bun2too.com/insights**. It uses a 
 | `PATCH /api/preferences`                                             | Confirm topics or unsubscribe                                                                    | Email verification required for activation; never trust a browser-provided user ID    |
 | `GET /api/support/session`                                           | Initialize a signed HttpOnly visitor cookie and report support configuration availability        | No saved inquiry records or credentials returned                                     |
 | `POST /api/support/inquiries`                                        | Save a consented inquiry privately in Netlify Blobs and notify the management inbox through SES SMTP                                              | No marketing enrollment or chat attachment; no public inbox API   |
+| `POST /api/website-package/intake`                                   | Save a bounded written website brief in the private support Blobs store for order-desk review | Same-origin, consent, signed visitor, honeypot, Turnstile and distributed limits; no payment verification or public read API |
 | `/api/insights/push-config`, `/api/insights/push-subscriptions`      | Proxy public Web Push setup/registration to editorial backend                                    | Preserve upstream public API; no marketing administration key                         |
 | `/insights/feed.xml`, `/insights/feed.atom`, `/insights/unsubscribe` | Proxy feeds and unsubscribe handling to editorial backend                                        | Owned by the editorial service                                                        |
 
@@ -57,6 +61,7 @@ flowchart LR
   Widget --> Inquiry[Next.js inquiry API]
   Inquiry --> Blobs
   Inquiry --> SES[SES email to configured management inbox]
+  Intake[Website package intake] --> Blobs
   Retention[Scheduled retention function] --> Blobs
   Public --> Editorial[Public Insights API]
   Public --> CMS[Contentful published page and block graph]
@@ -70,6 +75,7 @@ flowchart LR
 | Newsletter choices   | Auth0 server-owned `app_metadata.bun2too.newsletter`; pending → subscribed or unsubscribed                                     |
 | Inquiry ownership       | Signed `bun2too_support` HttpOnly cookie; up to 24 hours, separate from Auth0 identity                                         |
 | Inquiries            | Private `bun2too-support` store, `inquiries/`; name/email/topic/message/consent without chat attachments; expires after 90 days |
+| Package intake       | Same private store under `inquiries/website-package/`; order reference and bounded written brief; 90-day expiry; status is not payment-verified |
 | Rate limits          | Pseudonymous keys under `limits/`, with conditional writes and expiry                                                          |
 | Cookie choices       | Versioned host-only `bun2too_cookie_consent` cookie; 180 days; optional categories off by default; no account sync or server audit ledger |
 | Reading/update state | Reading-list local storage only with optional preference permission; removed on withdrawal/expired consent on a visit. Push is a separate explicit browser opt-in. |
