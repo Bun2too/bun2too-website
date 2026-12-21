@@ -31,6 +31,7 @@ import {
   websitePackageTermsDescription,
   websitePackageTermsNotice,
 } from "../src/lib/website-package-terms";
+import { captureWebsitePackageSource, clearWebsitePackageSource, parseWebsitePackageHeard, parseWebsitePackageSource, readWebsitePackageSource, WEBSITE_PACKAGE_SOURCE_KEY } from "../src/lib/website-package-attribution";
 
 function input(overrides: Record<string, unknown> = {}) {
   return {
@@ -45,6 +46,8 @@ function input(overrides: Record<string, unknown> = {}) {
     consent: true,
     companyWebsite: "",
     captchaToken: "fixture-token",
+    source: "fb-p3",
+    howDidYouHear: "facebook",
     ...overrides,
   };
 }
@@ -282,6 +285,7 @@ test("package intake sends both SES messages once and leaves payment unverified"
     assert.match(operator.text, /Example Business/);
     assert.match(operator.text, /owner@example\.com/);
     assert.match(operator.text, /fictional service/);
+    assert.match(operator.text, /Attribution: post=fb-p3; heard=facebook/);
     assert.ok(buyer);
     assert.match(buyer.text, /^Bun2too's AI assistant/);
     assert.match(buyer.text, new RegExp(body.reference));
@@ -341,6 +345,12 @@ test("package intake parser normalizes fields and enforces scope and consent", (
   assert.equal(parsed.email, "owner@example.com");
   assert.equal(parsed.website, "https://example.com/");
   assert.equal(parsed.sessionId, "cs_test_12345678901234567890");
+  assert.equal(parsed.source, "fb-p3");
+  assert.equal(parsePackageIntake(input({ source: "fb-ad1" }))?.source, "fb-ad1");
+  assert.throws(() => parsePackageIntake(input({ source: "FB-AD1" })), /valid attribution/);
+  assert.equal(parsed.howDidYouHear, "facebook");
+  assert.throws(() => parsePackageIntake(input({ source: "FB-P3" })), /valid attribution/);
+  assert.throws(() => parsePackageIntake(input({ howDidYouHear: "maybe" })), /valid answer/);
   assert.throws(
     () => parsePackageIntake(input({ consent: false })),
     /Agree to use/,
@@ -365,6 +375,29 @@ test("package intake parser normalizes fields and enforces scope and consent", (
   assert.equal(PACKAGE_INTAKE_RETENTION_MS, 90 * 86400000);
 });
 
+test("package post attribution accepts only one exact source and stays in tab storage", () => {
+  const values = new Map<string, string>();
+  const storage = {
+    setItem: (key: string, value: string) => values.set(key, value),
+    getItem: (key: string) => values.get(key) ?? null,
+    removeItem: (key: string) => values.delete(key),
+  };
+  assert.equal(captureWebsitePackageSource("?src=fb-p4", storage), "fb-p4");
+  assert.equal(readWebsitePackageSource(storage), "fb-p4");
+  assert.equal(values.get(WEBSITE_PACKAGE_SOURCE_KEY), "fb-p4");
+  assert.equal(captureWebsitePackageSource("", storage), undefined);
+  assert.equal(captureWebsitePackageSource("?src=FB-P1", storage), undefined);
+  assert.equal(readWebsitePackageSource(storage), "fb-p4");
+  assert.equal(captureWebsitePackageSource("?src=fb-p1&src=fb-p2", storage), undefined);
+  assert.equal(readWebsitePackageSource(storage), "fb-p4");
+  assert.equal(captureWebsitePackageSource("?src=fb-ad1", storage), "fb-ad1");
+  assert.equal(readWebsitePackageSource(storage), "fb-ad1");
+  assert.equal(parseWebsitePackageSource("fb-p6"), undefined);
+  assert.equal(parseWebsitePackageHeard("someone_told_me"), "someone_told_me");
+  clearWebsitePackageSource(storage);
+  assert.equal(values.has(WEBSITE_PACKAGE_SOURCE_KEY), false);
+});
+
 test("package intake save is idempotent and marks payment for manual verification", async () => {
   const records = new Map<string, { data: unknown; etag: string }>();
   const store: SupportStore = {
@@ -381,7 +414,7 @@ test("package intake save is idempotent and marks payment for manual verificatio
       records.delete(key);
     },
   };
-  const parsed = parsePackageIntake(input()) as PackageIntake;
+  const parsed = parsePackageIntake(input({ source: "fb-ad1" })) as PackageIntake;
   const now = 1_800_000_000_000;
   const reference = await savePackageIntake(
     store,
@@ -399,5 +432,7 @@ test("package intake save is idempotent and marks payment for manual verificatio
   assert.equal(record.paymentStatus, "not-verified");
   assert.equal(record.expiresAt, now + PACKAGE_INTAKE_RETENTION_MS);
   assert.equal(record.orderReference, parsed.sessionId);
+  assert.equal(record.source, parsed.source);
+  assert.equal(record.howDidYouHear, parsed.howDidYouHear);
   assert.equal(records.size, 1);
 });

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getWebsitePackageMetadata } from "@/lib/website-package-metadata";
+import PackageSourceCapture from "./source-capture";
 
 const paymentLink =
   process.env.NEXT_PUBLIC_WEBSITE_PACKAGE_PAYMENT_LINK?.trim();
@@ -11,6 +12,7 @@ export function generateMetadata(): Metadata {
 export default function WebsitePackagePage() {
   return (
     <main id="main-content" className="shell package-page">
+      <PackageSourceCapture />
       <section className="package-hero" aria-labelledby="package-title">
         <p className="package-eyebrow">A fixed-scope website launch</p>
         <h1 id="package-title">

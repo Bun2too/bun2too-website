@@ -23,6 +23,8 @@ No email, Auth0 user ID, inquiry contents, or support transcripts are placed in 
 
 The public cookie inventory lists current application storage and conditional provider storage. Auth0 lifetimes/names were checked against the installed SPA SDK (`Auth0Client.ts`, `storage.ts`, `transaction-manager.ts`, and `constants.ts`), including its default one-day authentication hints and session-storage transaction. Inquiry visitor cookies remain signed, HttpOnly, and limited to 24 hours. Update the inventory if SDK or provider settings change. Hosting/security provider behavior must also be verified in the deployed environment; local tests cannot inventory provider-domain cookies created by a live login or edge challenge.
 
+The website-package page may store one exact `fb-p1` through `fb-p5` source enum in `sessionStorage` under `website-package-source`. It is used only to carry the post code through the same tab's hosted checkout to the private paid-order intake. It is not a cookie, does not make a third-party request, and is not sent to Google Analytics. The value is removed after a successful intake or when that tab's session ends. The intake also allows an optional self-reported source answer. See the `/cookies` storage table.
+
 Email subscription consent, inquiry consent, push permissions, and optional browser storage remain separate. Cookie acceptance must never be repurposed as a newsletter or terms acceptance record. Auth0 remains the source of newsletter preferences; cookie choices are browser/origin-specific, not account-synchronized.
 
 ## Adding trackers or storage later
