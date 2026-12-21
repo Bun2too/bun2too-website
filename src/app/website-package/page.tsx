@@ -105,7 +105,7 @@ export default function WebsitePackagePage() {
 
       <section className="package-samples" aria-labelledby="samples-title">
         <div className="package-samples-intro">
-          <p className="package-eyebrow">Optional examples</p>
+          <p className="package-eyebrow">Examples</p>
           <h2 id="samples-title">Sample sites</h2>
           <p>
             Fictional sample businesses, built by Bun2too&apos;s AI agents from
@@ -129,8 +129,7 @@ export default function WebsitePackagePage() {
                 and calls for free estimates.
               </p>
               <p className="package-sample-disclosure">
-                Fictional sample businesses, built by Bun2too&apos;s AI agents
-                from written briefs. Not client work.
+                Fictional sample, not client work.
               </p>
             </div>
           </article>
@@ -150,8 +149,7 @@ export default function WebsitePackagePage() {
                 weekly schedule.
               </p>
               <p className="package-sample-disclosure">
-                Fictional sample businesses, built by Bun2too&apos;s AI agents
-                from written briefs. Not client work.
+                Fictional sample, not client work.
               </p>
             </div>
           </article>
@@ -171,8 +169,7 @@ export default function WebsitePackagePage() {
                 instrument inventory worksheet.
               </p>
               <p className="package-sample-disclosure">
-                Fictional sample businesses, built by Bun2too&apos;s AI agents
-                from written briefs. Not client work.
+                Fictional sample, not client work.
               </p>
             </div>
           </article>
@@ -192,8 +189,7 @@ export default function WebsitePackagePage() {
                 observations and short-run kitting instructions.
               </p>
               <p className="package-sample-disclosure">
-                Fictional sample businesses, built by Bun2too&apos;s AI agents
-                from written briefs. Not client work.
+                Fictional sample, not client work.
               </p>
             </div>
           </article>

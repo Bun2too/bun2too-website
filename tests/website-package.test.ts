@@ -181,8 +181,10 @@ test("package page includes the approved timeline, delivery scope, refund summar
         /Fictional sample businesses, built by Bun2too&#x27;s AI agents from written briefs\. Not client work\./g,
       ) ?? []
     ).length,
-    5,
+    1,
   );
+  assert.equal((html.match(/Fictional sample, not client work\./g) ?? []).length, 4);
+  assert.match(html, />Examples<\/p>/);
   assert.equal((html.match(/loading="lazy"/g) ?? []).length, 4);
   assert.equal((html.match(/width="720" height="405"/g) ?? []).length, 4);
   assert.doesNotMatch(html, /href="[^"]*samples\//);
