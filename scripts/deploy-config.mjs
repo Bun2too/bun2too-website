@@ -9,6 +9,8 @@ export const publicBuildKeys = [
   "NEXT_PUBLIC_AUTH0_EMAIL_CONNECTION",
   "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
   "NEXT_PUBLIC_CONTACT_EMAIL",
+  "NEXT_PUBLIC_WEBSITE_PACKAGE_PAYMENT_LINK",
+  "NEXT_PUBLIC_WEBSITE_PACKAGE_TERMS_EFFECTIVE",
   "NEXT_PUBLIC_GTM_CONTAINER_ID",
   "NEXT_PUBLIC_GA4_MEASUREMENT_ID",
   "SITE_ENVIRONMENT",
@@ -63,6 +65,34 @@ export function validateDeployment(env) {
   const errors = requiredKeys
     .filter((key) => !env[key]?.trim())
     .map((key) => `Missing ${key}`);
+  const packagePaymentLink =
+    env.NEXT_PUBLIC_WEBSITE_PACKAGE_PAYMENT_LINK?.trim();
+  const packageTermsEffective =
+    env.NEXT_PUBLIC_WEBSITE_PACKAGE_TERMS_EFFECTIVE?.trim();
+  if (packagePaymentLink && !packageTermsEffective)
+    errors.push(
+      "NEXT_PUBLIC_WEBSITE_PACKAGE_TERMS_EFFECTIVE is required when NEXT_PUBLIC_WEBSITE_PACKAGE_PAYMENT_LINK is set (use YYYY-MM-DD)",
+    );
+  if (
+    packageTermsEffective &&
+    !/^\d{4}-\d{2}-\d{2}$/.test(packageTermsEffective)
+  )
+    errors.push(
+      "NEXT_PUBLIC_WEBSITE_PACKAGE_TERMS_EFFECTIVE must be a valid date in YYYY-MM-DD format",
+    );
+  if (
+    packageTermsEffective &&
+    /^\d{4}-\d{2}-\d{2}$/.test(packageTermsEffective)
+  ) {
+    const date = new Date(`${packageTermsEffective}T00:00:00.000Z`);
+    if (
+      !Number.isFinite(date.getTime()) ||
+      date.toISOString().slice(0, 10) !== packageTermsEffective
+    )
+      errors.push(
+        "NEXT_PUBLIC_WEBSITE_PACKAGE_TERMS_EFFECTIVE must be a valid date in YYYY-MM-DD format",
+      );
+  }
   if (
     env.CONTENTFUL_ENABLED &&
     !["true", "false"].includes(env.CONTENTFUL_ENABLED)
