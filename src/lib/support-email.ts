@@ -63,6 +63,8 @@ type SavedInquiry = {
   message?: string;
   brief?: string;
   orderReference?: string;
+  source?: string;
+  howDidYouHear?: string;
   consent?: { version?: string; givenAt?: string };
   notification?: {
     status: "sending" | InquiryNotification;
@@ -163,6 +165,7 @@ async function notifySavedRecord(
                     `Order reference: ${data.orderReference}`,
                     `Business: ${data.businessName}`,
                     `Contact email: ${data.email}`,
+                    `Attribution: post=${data.source ?? "unknown"}; heard=${data.howDidYouHear ?? "not supplied"}`,
                     "",
                     "Written brief:",
                     data.brief,

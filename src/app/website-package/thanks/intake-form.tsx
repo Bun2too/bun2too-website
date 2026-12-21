@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import SupportCaptcha from "@/components/support/SupportCaptcha";
+import { clearWebsitePackageSource, readWebsitePackageSource } from "@/lib/website-package-attribution";
 
 export default function IntakeForm({ sessionId }: { sessionId: string }) {
   const requestId = useRef<string | null>(null);
@@ -48,6 +49,8 @@ export default function IntakeForm({ sessionId }: { sessionId: string }) {
           consent: form.get("consent") === "on",
           companyWebsite: form.get("companyWebsite"),
           captchaToken,
+          source: readWebsitePackageSource(window.sessionStorage),
+          howDidYouHear: form.get("howDidYouHear") || undefined,
         }),
         signal: AbortSignal.timeout(25000),
       });
@@ -57,6 +60,7 @@ export default function IntakeForm({ sessionId }: { sessionId: string }) {
           data.error || "We could not save your brief. Please try again.",
         );
       setReference(data.reference);
+      clearWebsitePackageSource(window.sessionStorage);
       const mailConfirmed =
         data.notification === "accepted" && data.acknowledgment === "accepted";
       setStatus(
@@ -127,6 +131,17 @@ export default function IntakeForm({ sessionId }: { sessionId: string }) {
           maxLength={255}
           placeholder="https://example.com"
         />
+      </label>
+      <label>
+        How did you hear about us? (optional)
+        <select name="howDidYouHear" defaultValue="">
+          <option value="">Choose an answer</option>
+          <option value="facebook">Facebook</option>
+          <option value="search">Search</option>
+          <option value="someone_told_me">Someone told me</option>
+          <option value="other">Other</option>
+          <option value="prefer_not_to_say">Prefer not to say</option>
+        </select>
       </label>
       <label>
         What should the site say and do?
