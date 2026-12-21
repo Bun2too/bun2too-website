@@ -346,6 +346,8 @@ test("package intake parser normalizes fields and enforces scope and consent", (
   assert.equal(parsed.website, "https://example.com/");
   assert.equal(parsed.sessionId, "cs_test_12345678901234567890");
   assert.equal(parsed.source, "fb-p3");
+  assert.equal(parsePackageIntake(input({ source: "fb-ad1" }))?.source, "fb-ad1");
+  assert.throws(() => parsePackageIntake(input({ source: "FB-AD1" })), /valid attribution/);
   assert.equal(parsed.howDidYouHear, "facebook");
   assert.throws(() => parsePackageIntake(input({ source: "FB-P3" })), /valid attribution/);
   assert.throws(() => parsePackageIntake(input({ howDidYouHear: "maybe" })), /valid answer/);
@@ -388,6 +390,8 @@ test("package post attribution accepts only one exact source and stays in tab st
   assert.equal(readWebsitePackageSource(storage), "fb-p4");
   assert.equal(captureWebsitePackageSource("?src=fb-p1&src=fb-p2", storage), undefined);
   assert.equal(readWebsitePackageSource(storage), "fb-p4");
+  assert.equal(captureWebsitePackageSource("?src=fb-ad1", storage), "fb-ad1");
+  assert.equal(readWebsitePackageSource(storage), "fb-ad1");
   assert.equal(parseWebsitePackageSource("fb-p6"), undefined);
   assert.equal(parseWebsitePackageHeard("someone_told_me"), "someone_told_me");
   clearWebsitePackageSource(storage);
@@ -410,7 +414,7 @@ test("package intake save is idempotent and marks payment for manual verificatio
       records.delete(key);
     },
   };
-  const parsed = parsePackageIntake(input()) as PackageIntake;
+  const parsed = parsePackageIntake(input({ source: "fb-ad1" })) as PackageIntake;
   const now = 1_800_000_000_000;
   const reference = await savePackageIntake(
     store,

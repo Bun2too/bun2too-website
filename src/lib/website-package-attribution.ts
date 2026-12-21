@@ -5,6 +5,7 @@ export const WEBSITE_PACKAGE_SOURCES = [
   "fb-p3",
   "fb-p4",
   "fb-p5",
+  "fb-ad1",
 ] as const;
 export type WebsitePackageSource = (typeof WEBSITE_PACKAGE_SOURCES)[number];
 
