@@ -383,9 +383,11 @@ test("package post attribution accepts only one exact source and stays in tab st
   assert.equal(captureWebsitePackageSource("?src=fb-p4", storage), "fb-p4");
   assert.equal(readWebsitePackageSource(storage), "fb-p4");
   assert.equal(values.get(WEBSITE_PACKAGE_SOURCE_KEY), "fb-p4");
-  assert.equal(captureWebsitePackageSource("?src=fb-p1&src=fb-p2", storage), undefined);
-  assert.equal(readWebsitePackageSource(storage), undefined);
+  assert.equal(captureWebsitePackageSource("", storage), undefined);
   assert.equal(captureWebsitePackageSource("?src=FB-P1", storage), undefined);
+  assert.equal(readWebsitePackageSource(storage), "fb-p4");
+  assert.equal(captureWebsitePackageSource("?src=fb-p1&src=fb-p2", storage), undefined);
+  assert.equal(readWebsitePackageSource(storage), "fb-p4");
   assert.equal(parseWebsitePackageSource("fb-p6"), undefined);
   assert.equal(parseWebsitePackageHeard("someone_told_me"), "someone_told_me");
   clearWebsitePackageSource(storage);

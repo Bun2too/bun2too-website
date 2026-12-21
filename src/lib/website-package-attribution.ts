@@ -37,16 +37,17 @@ export function parseWebsitePackageHeard(
 
 export function captureWebsitePackageSource(
   search: string,
-  storage: Pick<Storage, "setItem" | "removeItem">,
+  storage: Pick<Storage, "setItem">,
 ): WebsitePackageSource | undefined {
   const params = new URLSearchParams(search);
   const values = params.getAll("src");
   const source = values.length === 1 ? parseWebsitePackageSource(values[0]) : undefined;
-  try {
-    if (source) storage.setItem(WEBSITE_PACKAGE_SOURCE_KEY, source);
-    else storage.removeItem(WEBSITE_PACKAGE_SOURCE_KEY);
-  } catch {
-    // Storage can be disabled; attribution is optional and the page still works.
+  if (source) {
+    try {
+      storage.setItem(WEBSITE_PACKAGE_SOURCE_KEY, source);
+    } catch {
+      // Storage can be disabled; attribution is optional and the page still works.
+    }
   }
   return source;
 }
