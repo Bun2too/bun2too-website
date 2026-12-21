@@ -1,5 +1,6 @@
 import { RequestError } from "./consent";
 import { DAY, type SupportStore } from "./support";
+import { parseWebsitePackageHeard, parseWebsitePackageSource, type WebsitePackageHeard, type WebsitePackageSource } from "./website-package-attribution";
 
 export const PACKAGE_INTAKE_MAX_BYTES = 24 * 1024;
 export const PACKAGE_INTAKE_RETENTION_MS = 90 * DAY;
@@ -15,6 +16,8 @@ export type PackageIntake = {
   brief: string;
   consent: true;
   captchaToken: string;
+  source?: WebsitePackageSource;
+  howDidYouHear?: WebsitePackageHeard;
 };
 
 export function parsePackageIntake(value: unknown): PackageIntake | null {
@@ -25,6 +28,12 @@ export function parsePackageIntake(value: unknown): PackageIntake | null {
     return null;
   if (data.consent !== true)
     throw new RequestError(400, "Agree to use of your details for this order.");
+  const source = parseWebsitePackageSource(data.source);
+  const howDidYouHear = parseWebsitePackageHeard(data.howDidYouHear);
+  if (data.source !== undefined && !source)
+    throw new RequestError(400, "Choose a valid attribution source.");
+  if (data.howDidYouHear !== undefined && !howDidYouHear)
+    throw new RequestError(400, "Choose a valid answer for how you heard about us.");
   if (
     typeof data.sessionId !== "string" ||
     data.sessionId.length > 255 ||
@@ -102,6 +111,8 @@ export function parsePackageIntake(value: unknown): PackageIntake | null {
     consent: true,
     captchaToken:
       typeof data.captchaToken === "string" ? data.captchaToken : "",
+    ...(source ? { source } : {}),
+    ...(howDidYouHear ? { howDidYouHear } : {}),
   };
 }
 
@@ -126,6 +137,8 @@ export async function savePackageIntake(
       email: intake.email,
       website: intake.website,
       brief: intake.brief,
+      source: intake.source,
+      howDidYouHear: intake.howDidYouHear,
       consent: {
         purpose: "website-package-delivery",
         version: consentVersion,
