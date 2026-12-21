@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync, statSync } from "node:fs";
+import { resolve } from "node:path";
 import { test } from "node:test";
 import { randomUUID } from "node:crypto";
 import nodemailer from "nodemailer";
@@ -169,7 +171,39 @@ test("package page includes the approved timeline, delivery scope, refund summar
     "for any other reason: 50% back.",
   ])
     assert.ok(html.includes(copy), `expected package copy: ${copy}`);
-  assert.doesNotMatch(html, /See a sample site/);
+  const gallery = html.indexOf("Sample sites");
+  const buy = html.indexOf("Not yet available");
+  assert.ok(gallery > html.indexOf("Not included"));
+  assert.ok(buy > gallery);
+  assert.equal(
+    (
+      html.match(
+        /Fictional sample businesses, built by Bun2too&#x27;s AI agents from written briefs\. Not client work\./g,
+      ) ?? []
+    ).length,
+    5,
+  );
+  assert.equal((html.match(/loading="lazy"/g) ?? []).length, 4);
+  assert.equal((html.match(/width="720" height="405"/g) ?? []).length, 4);
+  assert.doesNotMatch(html, /href="[^"]*samples\//);
+  assert.match(html, /alt="Home page preview for Cedarline Painting Co\./);
+  assert.match(html, /alt="Home page preview for Stillwater Movement Studio/);
+  assert.match(html, /alt="Home page preview for Copperline Instrument Care/);
+  assert.match(html, /alt="Home page preview for Pineglass Batch Support/);
+});
+
+test("sample gallery images are local WebP files under 60 KB", () => {
+  for (const image of ["cedarline", "stillwater", "copperline", "pineglass"]) {
+    const path = resolve(
+      process.cwd(),
+      "public/website-package/samples",
+      `${image}.webp`,
+    );
+    const bytes = readFileSync(path);
+    assert.ok(statSync(path).size < 60_000, `${image} is under 60 KB`);
+    assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
+    assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+  }
 });
 
 test("package terms contain the amended add-on, rights, revision, publication and refund details", () => {
