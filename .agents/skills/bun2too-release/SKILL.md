@@ -17,6 +17,6 @@ Browser tests mock newsletter/support providers and intercept Auth0 redirects. S
 
 ## Release boundary
 
-The origin is `https://github.com/Bun2too/bun2too-website.git`. Actions verifies PRs and publishes branch pushes: `dev → dev`, `qa → qa`, `main → prod`, each to a separate Netlify site. `--prod` means that selected site's live URL. Preserve environment-specific public URLs, Auth0 settings, indexing controls, and runtime secret scopes.
+The origin is `https://github.com/Bun2too/bun2too-website.git`. Actions verifies pull requests and deploys `dev → dev` and `qa → qa` to separate Netlify sites. Netlify Git integration publishes `main → prod`; the GitHub deploy job excludes `main`. `--prod` means the selected dev/QA site's live URL. Preserve environment-specific public URLs, Auth0 settings, indexing controls, and runtime secret scopes.
 
 Follow the current user's authorization for commit/push/publish. Source/build work does not grant those actions by itself. When release is in scope, confirm the matching site/configuration, use the existing pipeline or supported Netlify packaging, and verify the returned/live route state. If required account access is missing, report the concrete missing setup and complete independent work; do not claim a deployment or expose secrets to bridge the gap.

@@ -47,7 +47,7 @@ npm run test:e2e
 
 Port 3000 is the supplied local Auth0 origin. Browser checks use 3100. To avoid a developer's running `.next` process, use `NEXT_BUILD_DIR=.next-check npm run build:test` followed by `NEXT_BUILD_DIR=.next-check npm run test:e2e`. Do not stop an unrelated server. Run checks appropriate to the change; do not add tests that only mirror copy or formatting.
 
-`SMOKE_BASE_URL=... npm run test:smoke` checks real HTTP routes using invalid/unauthorized API inputs. The existing release pipeline maps `dev → dev`, `qa → qa`, `main → prod` across separate Netlify sites. Use [setup](docs/setup.md) and [support setup](docs/support.md) when the task actually requires external configuration or publication.
+`SMOKE_BASE_URL=... npm run test:smoke` checks real HTTP routes using invalid/unauthorized API inputs. GitHub Actions deploys `dev → dev` and `qa → qa` across separate Netlify sites; Netlify Git integration publishes `main → prod`. Use [setup](docs/setup.md) and [support setup](docs/support.md) when the task actually requires external configuration or publication.
 
 ## Local skill routing
 

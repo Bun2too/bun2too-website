@@ -5,7 +5,7 @@ import { createRequire, registerHooks } from "node:module";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-test("workflow publish arguments pass the pinned Netlify CLI validation without deploying", async () => {
+test("workflow keeps dev and QA Netlify publishing valid and excludes main from the GitHub deploy job", async () => {
   const cli = resolve("node_modules/netlify-cli");
   const { Command } = createRequire(resolve(cli, "package.json"))("commander");
   // addExamples is the CLI's help-formatting extension, not option validation.
@@ -57,6 +57,16 @@ test("workflow publish arguments pass the pinned Netlify CLI validation without 
       pathToFileURL(resolve(cli, "dist/commands/deploy/index.js")).href
     );
     const workflow = readFileSync(".github/workflows/ci-cd.yml", "utf8");
+    const deployJob = workflow.split("\n  deploy:\n")[1];
+    assert.ok(deployJob, "workflow must keep its deployment job for dev and QA");
+    for (const checkJob of ["verify", "agent_evaluations", "human_evaluation"]) {
+      assert.match(workflow, new RegExp(`^  ${checkJob}:$`, "m"));
+    }
+    assert.match(
+      deployJob,
+      /^    if:.*github\.ref_name != 'main'/m,
+      "GitHub must not deploy main; Netlify Git publishes production",
+    );
     const line = workflow
       .split("\n")
       .map((line) => line.trim())
