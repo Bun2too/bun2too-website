@@ -8,6 +8,7 @@ import Newsletter from "./Newsletter";
 import StructuredData from "./StructuredData";
 import { absoluteUrl } from "@/lib/seo";
 import InsightsFeed from "./InsightsFeed";
+import BuilderOfferEntry from "./BuilderOfferEntry";
 
 function Actions({ block }: { block: CmsBlock }) {
   return (
@@ -47,14 +48,24 @@ function Artwork({
 export default function CmsBlocks({
   blocks,
   contained = false,
+  showBuilderEntry = false,
 }: {
   blocks: CmsBlock[];
   contained?: boolean;
+  showBuilderEntry?: boolean;
 }) {
+  const heroIndex = showBuilderEntry
+    ? blocks.findIndex((block) => block.kind === "hero")
+    : -1;
   return (
     <>
-      {blocks.map((block) => (
-        <CmsBlockView key={block.id} block={block} contained={contained} />
+      {blocks.map((block, index) => (
+        <CmsBlockView
+          key={block.id}
+          block={block}
+          contained={contained}
+          showBuilderEntry={index === heroIndex}
+        />
       ))}
     </>
   );
@@ -62,15 +73,23 @@ export default function CmsBlocks({
 export function CmsBlockView({
   block,
   contained = false,
+  showBuilderEntry = false,
 }: {
   block: CmsBlock;
   contained?: boolean;
+  showBuilderEntry?: boolean;
 }) {
   const b = block;
   switch (b.kind) {
     case "hero":
       return (
-        <section className="hero shell">
+        <section
+          className={
+            showBuilderEntry
+              ? "hero shell hero-with-builder-entry"
+              : "hero shell"
+          }
+        >
           <div className="hero-copy">
             <p className="eyebrow">
               <span className="status-dot" /> {b.eyebrow}
@@ -90,6 +109,7 @@ export function CmsBlockView({
               ))}
             </div>
           </div>
+          {showBuilderEntry && <BuilderOfferEntry />}
           <div className="article-art" aria-hidden="true">
             <span className="orbit orbit-one" />
             <span className="orbit orbit-two" />
