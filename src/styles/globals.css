@@ -231,6 +231,20 @@ figcaption,
   gap: 35px;
 }
 
+.hero.hero-with-builder-entry {
+  grid-template-areas:
+    "copy art"
+    "offer offer";
+}
+
+.hero.hero-with-builder-entry > .hero-copy {
+  grid-area: copy;
+}
+
+.hero.hero-with-builder-entry > .article-art {
+  grid-area: art;
+}
+
 .hero h1 {
   font-size: clamp(46px, 5.2vw, 79px);
   line-height: 1.03;
@@ -246,6 +260,31 @@ figcaption,
   margin-top: 27px;
   font-size: 16px;
   max-width: 470px;
+}
+
+.builder-offer-entry {
+  grid-area: offer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--lime);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.builder-offer-entry p {
+  max-width: 690px;
+  color: var(--cream);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.builder-offer-entry .button {
+  flex: none;
 }
 
 .actions {
@@ -1133,6 +1172,20 @@ section.hero.shell .article-art:hover {
     width: calc(100% - 40px);
   }
 
+  .builder-offer-entry {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+
+  .builder-offer-entry .button {
+    gap: 8px;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+
   .nav {
     min-height: 78px;
     flex-wrap: wrap;
@@ -1183,6 +1236,13 @@ section.hero.shell .article-art:hover {
     grid-template-columns: 1fr;
     padding-top: 40px;
     gap: 40px;
+  }
+
+  .hero.hero-with-builder-entry {
+    grid-template-areas:
+      "copy"
+      "offer"
+      "art";
   }
 
   .hero h1 {

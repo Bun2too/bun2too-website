@@ -34,7 +34,11 @@ export default async function ContentPage({ path }: { path: string }) {
           ...(services.length ? { services } : {}),
         })}
       />
-      <CmsBlocks blocks={page.blocks} contained={contained} />
+      <CmsBlocks
+        blocks={page.blocks}
+        contained={contained}
+        showBuilderEntry={path === "/"}
+      />
     </main>
   );
 }

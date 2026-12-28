@@ -25,7 +25,11 @@ export default function Footer({ content }: { content: CmsSite }) {
             </Link>
           ))}
           {/* The website builder (six-millionaire D-052): Bun2too's self-serve product, live at its own subdomain. Not labelled "AI": it builds a template draft when AI drafting is off (Q-161). */}
-          <Link href="https://builder.bun2too.com" target="_blank" rel="noopener noreferrer">
+          <Link
+            href="https://builder.bun2too.com/?src=site-footer"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Website builder
           </Link>
         </div>
