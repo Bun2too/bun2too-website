@@ -1,6 +1,6 @@
 # Deployment and form connection troubleshooting
 
-The deployment branch selects the GitHub environment: `dev → dev`, `qa → qa`, `main → prod`. Check **Settings → Environments → selected environment**, not only repository-level settings. Environment settings can override repository values. A failed validation/sync does not publish a new deployment; the existing website keeps its previously built configuration.
+The deployment branch selects the GitHub environment: `dev → dev`, `qa → qa`, `main → prod`. GitHub Actions deploys only dev and QA; Netlify Git integration publishes main to production. Check **Settings → Environments → selected environment**, not only repository-level settings. Environment settings can override repository values. A failed validation/sync does not publish a new deployment; the existing website keeps its previously built configuration.
 
 ## Auth0 audience mismatch
 
@@ -65,19 +65,19 @@ The earlier UUID account route and scope spelling were integration mistakes; the
 
 ## What the pipeline verifies
 
-Build and publish run in one adapter lifecycle:
+For GitHub's dev/QA deployments, build and publish run in one adapter lifecycle:
 
 ```sh
 npx netlify deploy --build --prod --context production --message "$GITHUB_SHA" --json
 ```
 
-`--context production` selects build-time configuration and is valid with `--build`. `--prod` selects the chosen project's live deployment. The Next.js adapter prepares CDN assets, routing, images and functions before the CLI uploads them. Netlify CLI rejects `--context` together with `--no-build`; this workflow therefore builds inside the deploy command. GitHub environment `prod`, server `SITE_ENVIRONMENT=prod`, and Netlify context `production` remain as configured. See the [CLI deploy reference](https://cli.netlify.com/commands/deploy/).
+`--context production` selects build-time configuration and is valid with `--build`. `--prod` selects the chosen dev or QA project's live deployment. The GitHub job is excluded on `main`, where Netlify Git integration publishes production. The Next.js adapter prepares CDN assets, routing, images and functions before the CLI uploads them. Netlify CLI rejects `--context` together with `--no-build`; this workflow therefore builds inside the deploy command. GitHub environment `prod`, server `SITE_ENVIRONMENT=prod`, and Netlify context `production` remain as configured for production builds. See the [CLI deploy reference](https://cli.netlify.com/commands/deploy/).
 
 ### HTML works but public images return 404
 
 The pinned Next.js adapter copies `public/` and browser chunks into `.netlify/static`, then temporarily swaps that CDN directory into the configured `.next` publish path during `onPostBuild`. Its `onEnd` restores raw Next.js output. Running a standalone `netlify build` followed by a separate `netlify deploy --no-build` loses that temporary publish handoff and can upload raw `.next`, leaving public images absent.
 
-The workflow now keeps build and upload in one CLI invocation. `netlify.toml` still declares `publish = ".next"`, as required by the adapter; the adapter owns its temporary swap. Do not permanently change this to a raw public/static export or remove a failing image check.
+The dev/QA workflow keeps build and upload in one CLI invocation. Netlify Git owns main's production publication. `netlify.toml` still declares `publish = ".next"`, as required by the adapter; the adapter owns its temporary swap. Do not permanently change this to a raw public/static export or remove a failing image check.
 
 The local `netlify/plugins/verify-release` plugin runs after the adapter. Its `onBuild` checks public browser configuration when runner-only `BUN2TOO_RELEASE_CHECK=true`. Its `onPostBuild` refuses raw server/build output and verifies every public file and every compiled browser asset against the prepared CDN file bytes **before upload**. Missing SVGs, logos, WebP artwork or stale chunks therefore fail before publication. A regression test exercises the pinned adapter's actual copy/swap/restore functions. Post-publication smoke checks retain the legacy SVG and additionally verify the official logo, current artwork, and referenced JavaScript/CSS responses. A failure in this post-publication step means publication already happened; it does not automatically roll back the live site.
 

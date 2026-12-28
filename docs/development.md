@@ -62,9 +62,9 @@ The test runner owns port 3100 and tears its server down. Do not stop an unrelat
 
 ## Release
 
-The release uses one `netlify deploy --build --prod --context production` invocation so the Next.js adapter’s temporary CDN publish-directory swap stays active through upload. The local release plugin checks browser configuration before the swap and public/browser asset bytes after it, before publication. Offline `netlify build` still verifies packaging but restores raw `.next` on completion; `.netlify/static` then holds the prepared CDN assets.
+GitHub's dev and QA release job uses one `netlify deploy --build --prod --context production` invocation so the Next.js adapter’s temporary CDN publish-directory swap stays active through upload. The job does not run on `main`; Netlify Git integration publishes `main` to production. The local release plugin checks browser configuration before the swap and public/browser asset bytes after it, before the dev/QA publication. Offline `netlify build` still verifies packaging but restores raw `.next` on completion; `.netlify/static` then holds the prepared CDN assets.
 
-GitHub Actions verifies pull requests and publishes pushes according to `dev → dev`, `qa → qa`, and `main → prod`. Each destination is a separate Netlify site, with its own configuration. Netlify's Next.js adapter packages server routes; static export/upload is insufficient. User-requested release operations still need the correct repository/site access and the current task's authorization. A source edit or successful local build does not itself publish anything.
+GitHub Actions verifies pull requests and deploys pushes to the separate dev and QA Netlify sites (`dev → dev`, `qa → qa`). The main branch is published to production by Netlify Git integration (`main → prod`); the GitHub deployment job is excluded from `main`. Each destination has its own configuration. Netlify's Next.js adapter packages server routes; static export/upload is insufficient. User-requested release operations still need the correct repository/site access and the current task's authorization. A source edit or successful local build does not itself publish anything.
 
 ## Retained directories
 

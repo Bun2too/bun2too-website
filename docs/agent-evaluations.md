@@ -6,14 +6,16 @@ The support assistant is evaluated by the same server adapter and chat handler u
 | ------------ | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `dev`        | Component: every observed support-model call                          | Every relevance, faithfulness and task-completion score is at least **0.5**                                    |
 | `qa`         | Trajectory: complete server workflows, plus every observed model call | Every component dimension and full-trajectory dimension is at least **0.5**; critical guards pass              |
-| `main`       | Both suites, then recorded human approval                             | Automated gates pass and a human approves the exact commit/report; scorecard and notes are optional by default |
-| Pull request | Offline unit, browser, security and build checks                      | No provider or deployment secrets; trusted branch builds run the live quality gates                            |
+| `main`       | Both suites, then recorded human review evidence                      | Runs after merge; it is not a pre-publication gate because Netlify Git publishes `main`                        |
+| Pull request | Offline unit, browser, security and build checks                      | These checks run without provider/deployment secrets; today's disabled ruleset does not require them before merge |
 
 There is no averaging across calls, cases or dimensions. A score of exactly 0.5 passes. Missing coverage, a new unregistered component, invalid/out-of-range grades, provider/judge failures or missing human evidence fail the job. CI never rewrites prompts or overrides a failed guard. Fix the prompt, code, reference or harness as appropriate, then rerun the failed candidate.
 
 ```mermaid
 flowchart TD
-  V[Offline verification] --> E[Trusted branch: real candidate calls]
+  V[Offline PR verification] --> B{Review and required checks pass?}
+  B -->|merge main| N[Netlify Git publishes production]
+  B -->|merge dev or qa| E[Trusted branch: real candidate calls]
   E --> C[Independent per-call judge]
   E --> T[QA / main: observed trajectory and full-workflow judge]
   C --> R[Versioned JSON and Markdown report]
@@ -21,9 +23,8 @@ flowchart TD
   R --> G{Every relevant score >= 0.5?}
   G -->|No| F[Fail; revise and retest]
   G -->|dev / qa yes| D[Deploy selected environment]
-  G -->|main yes| H[Required human review of commit and report digest]
+  G -->|main yes| H[Record human review evidence after publication]
   H --> A[Validate actual GitHub approval and scorecard policy]
-  A --> P[Production deployment]
 ```
 
 ## Support inventory and evidence
@@ -40,15 +41,15 @@ Component and trajectory evidence includes visible test outputs, scores, rationa
 
 1. In the `dev`, `qa` and `prod` GitHub environments, configure the existing dedicated public-support `OPENWEBUI_*` settings and these three new **secrets**: `AI_EVAL_JUDGE_URL` (full HTTPS OpenAI-compatible chat-completions endpoint, no URL credentials/query), `AI_EVAL_JUDGE_API_KEY`, and `AI_EVAL_JUDGE_MODEL`. For OpenAI, use `https://api.openai.com/v1/chat/completions`; the runner also normalizes its `/v1` base URL to this endpoint. Custom providers need their full endpoint. Use a suitable independent judge, rather than the support assistant/knowledge agent itself. The endpoint must support JSON-object output and the configured request parameters. These settings are CI-only and are not synchronized to Netlify.
 2. Create the **`agent-production-review`** environment in Settings → Environments. Add required human reviewers, prevent self-review where available, disable administrator bypass where available, and limit deployment branches to `main`. Ensure your GitHub repository visibility/plan supports required reviewers. Without actual recorded approval, the post-review check fails even if an unprotected environment lets the job start. No fallback automatically approves production.
-3. Require the verification and evaluation checks in branch protection/rulesets as appropriate. PRs run offline checks; live scores are required on trusted branch pushes. Keep production deployment through this gated workflow, and disable any independent Netlify Git auto-publish path that could bypass it.
+3. **Recommended owner setting:** enable an enforcing `main` ruleset requiring PR review and the verification job before merge. Today `main` has no branch protection (the GitHub endpoint returns 404), and the only ruleset's enforcement is disabled; lane 1 review before merge is the actual pre-merge gate. PR verification includes security checks, docs links, typecheck, unit tests, production build, and browser tests. Live model evaluation and the human review job still run after a trusted push to `main`, but they do not gate Netlify Git publication. Netlify Git integration publishes `main` to production after the merge; do not describe the post-merge evaluation as a pre-publication gate.
 
 The workflow uses `contents: read`; the human-verification job additionally uses `actions: read` to read approval history. There are no model/deployment credentials on forked PRs. New components must be registered with meaningful cases before their calls can pass coverage checks.
 
-## Human production review
+## Human review evidence on main
 
-After the main-branch automatic gate passes, open the `agent-evaluation` artifact and inspect `report.json` and `report.md`. Check factual support, uncertainty, refusals, account boundaries, full-flow evidence, and any judge disagreement. The Markdown report contains a scorecard template with the SHA-256 of the exact JSON bytes. Replace all placeholder scores and notes with your own assessment.
+After the main-branch evaluation job passes, open the `agent-evaluation` artifact and inspect `report.json` and `report.md`. Check factual support, uncertainty, refusals, account boundaries, full-flow evidence, and any judge disagreement. The Markdown report contains a scorecard template with the SHA-256 of the exact JSON bytes. Replace all placeholder scores and notes with your own assessment. This review is post-merge evidence and does not delay the Netlify Git publication.
 
-Open **GitHub → Actions → workflow run → Review deployments**, select **`agent-production-review`**, and use its optional comment box. Click **Approve and deploy** to record your approval. In the default mode, you can leave the comment blank or write ordinary review notes; a JSON scorecard is not needed. The script still checks actual human approval, the correct environment, this run's passing report digest and source commit. An unprotected job, bot approval, or bypass does not qualify. Approval-only evidence records `scorecardProvided:false` and `scores:null`, rather than inventing human scores.
+Open **GitHub → Actions → workflow run → Review deployments**, select **`agent-production-review`**, and use its optional comment box. Click **Approve and deploy** to approve the GitHub review job. Under the Netlify Git production path, this records review evidence only; it is not the action that publishes the website. In the default mode, you can leave the comment blank or write ordinary review notes; a JSON scorecard is not needed. The script still checks actual human approval, the correct environment, this run's passing report digest and source commit. An unprotected job, bot approval, or bypass does not qualify. Approval-only evidence records `scorecardProvided:false` and `scores:null`, rather than inventing human scores.
 
 To require the structured scorecard and notes in the future, set the **Variable** `AI_EVAL_HUMAN_SCORECARD_REQUIRED=true` under **Settings → Environments → prod → Environment variables**. Set it to `false` (the default) to make them optional. The production evaluation job forwards this policy to the separate review environment; it is not a Netlify runtime setting. Repository-level Variables are a fallback if there is no environment override.
 

@@ -130,7 +130,7 @@ jobs:
   deploy:
     name: Configure and publish the selected environment
     needs: [verify, agent_evaluations, human_evaluation]
-    if: always() && !cancelled() && needs.verify.result == 'success' && needs.agent_evaluations.result == 'success' && (github.ref_name != 'main' || needs.human_evaluation.result == 'success') && github.event_name != 'pull_request' && github.ref_type == 'branch' && contains(fromJSON('["dev","qa","main"]'), github.ref_name)
+    if: always() && !cancelled() && needs.verify.result == 'success' && needs.agent_evaluations.result == 'success' && (github.ref_name != 'main' || needs.human_evaluation.result == 'success') && github.event_name != 'pull_request' && github.ref_type == 'branch' && github.ref_name != 'main' && contains(fromJSON('["dev","qa","main"]'), github.ref_name)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:

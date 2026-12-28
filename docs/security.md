@@ -98,7 +98,7 @@ Netlify diagnostics intentionally print the expected public website hostname and
 
 The implementation mirrors Netlify CLI’s all-scope preset (`builds`, `functions`, `runtime`, `post_processing`), including its underscore spelling rather than OpenAPI’s hyphen spelling. It does not request a granular subset or paid Secrets Controller. It uses ordinary Netlify environment storage. These variables remain private to authorized site/team administration, but administrators may be able to read ordinary values through the UI/API. They are available to trusted builds, Functions, and the other platform scopes; do not treat build scripts/plugins as an isolation boundary. If your plan supports Functions-only scopes or Secrets Controller, assess those stronger controls separately. A failed sync stops publication; it does not silently fall back to putting secrets in source or static files.
 
-Disable independent Netlify Git-triggered publication/preview builds on these three sites. GitHub Actions owns publication. Never configure production secrets in untrusted deploy previews. Restrict team access, use short-lived/scoped credentials where supported, rotate credentials when staff/access changes, and re-deploy after runtime changes.
+For production, Netlify Git integration on `main` is the sole publisher; the GitHub deploy job is excluded from `main` and continues to serve only dev and QA. Keep Netlify's production branch on `main`; do not add another production publisher. Never configure production secrets in untrusted deploy previews. Restrict team access, use short-lived/scoped credentials where supported, rotate credentials when staff/access changes, and re-deploy after runtime changes.
 
 ## Code and browser boundaries
 
