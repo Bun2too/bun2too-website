@@ -11,7 +11,7 @@ export default function BuilderOfferEntry() {
         className="button button-lime"
         href="https://builder.bun2too.com/?src=site-home"
       >
-        Start a free preview <span aria-hidden="true">→</span>
+        Preview free <span aria-hidden="true">→</span>
       </Link>
     </aside>
   );
