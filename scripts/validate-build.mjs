@@ -12,6 +12,7 @@ for (const route of [
   "/services/page",
   "/articles/page",
   "/insights/page",
+  "/insights/archive/page",
   "/insights/[id]/page",
   "/insights/signup/page",
   "/account/page",

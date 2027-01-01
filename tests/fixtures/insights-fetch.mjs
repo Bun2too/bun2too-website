@@ -2,6 +2,18 @@ import { readFileSync } from "node:fs";
 const fixtures = JSON.parse(
   readFileSync(new URL("./insights.json", import.meta.url), "utf8"),
 );
+// Dates are relative to today, or articles would drift into the archive by themselves.
+const daysAgo = (days) =>
+  new Date(Date.now() - days * 86_400_000).toISOString();
+fixtures.articles[0].published_at = daysAgo(1);
+for (let n = 2; n <= 26; n++)
+  fixtures.articles.push({
+    ...fixtures.articles[0],
+    id: `fixture-note-${n}`,
+    title: `Fixture note ${n}`,
+    // 2 to 23 are recent; 24 to 26 are past the 60-day limit.
+    published_at: daysAgo(n < 24 ? n : 60 + n),
+  });
 const upstream = globalThis.fetch;
 const cms = JSON.parse(
   readFileSync(

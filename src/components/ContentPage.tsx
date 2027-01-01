@@ -3,8 +3,15 @@ import { getCmsPage } from "@/lib/contentful";
 import { pageSchema } from "@/lib/seo";
 import StructuredData from "./StructuredData";
 import CmsBlocks from "./CmsBlocks";
+import type { InsightsQuery } from "@/lib/insight-pages";
 
-export default async function ContentPage({ path }: { path: string }) {
+export default async function ContentPage({
+  path,
+  insightsQuery,
+}: {
+  path: string;
+  insightsQuery?: InsightsQuery;
+}) {
   const page = await getCmsPage(path);
   if (!page) notFound();
   const contained = page.layout === "support" || path === "/usecases";
@@ -38,6 +45,7 @@ export default async function ContentPage({ path }: { path: string }) {
         blocks={page.blocks}
         contained={contained}
         showBuilderEntry={path === "/"}
+        insightsQuery={insightsQuery}
       />
     </main>
   );

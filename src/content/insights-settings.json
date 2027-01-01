@@ -1,0 +1,5 @@
+{
+  "archiveAfterDays": 60,
+  "pageSizes": [10, 20, 50],
+  "defaultPageSize": 10
+}
