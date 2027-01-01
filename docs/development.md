@@ -15,7 +15,7 @@ Copy `.env.example` to `.env.local` only if you do not already have a local envi
 npm run dev
 ```
 
-Development exposes Netlify's offline proxy on **3000**, matching the supplied local Auth0 root callback, with Next.js on internal **3001**. It includes sandboxed local Blobs storage without connecting to production records. Normal production startup uses 3000; deployed Netlify Functions receive their storage context from the adapter. Browser tests use **3100** and mock authentication redirects rather than completing real tenant login on that port.
+Development exposes Netlify's offline proxy on **3000**, matching the supplied local Auth0 root callback, with Next.js on internal **3001**. It includes sandboxed local Blobs storage without connecting to production records. Normal production startup uses 3000; deployed Netlify Functions receive their storage context from the adapter. Browser tests use **3100**, plus **3101** for a copy with a test CAPTCHA key, and mock authentication redirects rather than completing real tenant login on that port.
 
 `npm run dev` loads optional `.env.contentful.local` defaults followed by `.env.local` overrides. Existing shell variables take precedence. The `scripts/dev.mjs` launcher watches local environment files, including atomic editor saves and deletion, and restarts its own runtime process group with freshly loaded values. It retains the original shell environment, rather than a previous child’s loaded credentials. Changed shell exports require restarting the command. Configuration values are never logged. `dev:cms` and `dev:support` are compatibility aliases, not feature switches. `npm run contentful:plan` is offline; `contentful:check` and `contentful:delivery:check` are explicitly live, read-only Contentful checks. `contentful:seed` creates/publishes missing owned records and needs task authorization; its Management token is never deployed. Read [CMS design](contentful-design.md) before changing the model or fallback snapshot.
 
@@ -75,3 +75,7 @@ Public CI builds use `npm run build:test` with reserved synthetic identities in 
 ## Agent quality gates
 
 Trusted branch pipelines also run [agent evaluations](agent-evaluations.md): dev components, QA trajectories, and both plus a recorded human review before production. Live evaluation commands require explicit candidate/judge settings; ordinary unit tests remain offline.
+
+## Measuring page speed
+
+Netlify adds its feedback drawer to deploy previews, which makes them look slower than the live site. Measure a preview with the drawer off by adding `?ntl-drawer-state=hidden` to its address. Run Lighthouse at least three times on each version and compare the middle results, because single runs vary.

@@ -6,6 +6,19 @@ import {
   createCookieConsent,
 } from "./src/lib/cookie-consent";
 const consent = createCookieConsent(false);
+const fixtureEnv = {
+  INSIGHTS_API_ORIGIN: "https://editorial.example.invalid",
+  CONTENTFUL_ENABLED: "true",
+  CONTENTFUL_SPACE_ID: "fixture-space",
+  CONTENTFUL_DELIVERY_TOKEN: "fixture-delivery-token",
+  CONTENTFUL_ENVIRONMENT: "qa",
+  NODE_OPTIONS: [
+    process.env.NODE_OPTIONS,
+    `--import=${pathToFileURL(resolve("tests/fixtures/insights-fetch.mjs")).href}`,
+  ]
+    .filter(Boolean)
+    .join(" "),
+};
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -34,29 +47,44 @@ export default defineConfig({
     },
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "captcha",
+      testMatch: "captcha.spec.ts",
+      use: {
+        ...devices["Desktop Chrome"],
+        baseURL: "http://localhost:3101",
+      },
+    },
+    {
+      name: "chromium",
+      testIgnore: "captcha.spec.ts",
+      use: { ...devices["Desktop Chrome"] },
+    },
     {
       name: "mobile",
+      testIgnore: "captcha.spec.ts",
       use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" },
     },
   ],
-  webServer: {
-    env: {
-      INSIGHTS_API_ORIGIN: "https://editorial.example.invalid",
-      CONTENTFUL_ENABLED: "true",
-      CONTENTFUL_SPACE_ID: "fixture-space",
-      CONTENTFUL_DELIVERY_TOKEN: "fixture-delivery-token",
-      CONTENTFUL_ENVIRONMENT: "qa",
-      NODE_OPTIONS: [
-        process.env.NODE_OPTIONS,
-        `--import=${pathToFileURL(resolve("tests/fixtures/insights-fetch.mjs")).href}`,
-      ]
-        .filter(Boolean)
-        .join(" "),
+  webServer: [
+    {
+      env: fixtureEnv,
+      command: "npx next start --port 3100 --hostname 127.0.0.1",
+      url: "http://localhost:3100",
+      reuseExistingServer: false,
+      timeout: 60000,
     },
-    command: "npx next start --port 3100 --hostname 127.0.0.1",
-    url: "http://localhost:3100",
-    reuseExistingServer: false,
-    timeout: 60000,
-  },
+    {
+      // The CAPTCHA key is fixed when the site is built, so its tests get their own server.
+      env: {
+        ...fixtureEnv,
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
+        NEXT_BUILD_DIR: ".next-captcha",
+      },
+      command: "npx next dev --webpack --port 3101 --hostname 127.0.0.1",
+      url: "http://localhost:3101",
+      reuseExistingServer: false,
+      timeout: 90000,
+    },
+  ],
 });

@@ -1064,10 +1064,6 @@ section.hero.shell .article-art:hover {
   min-height: 65px;
 }
 
-.turnstile-container:empty {
-  display: none;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
