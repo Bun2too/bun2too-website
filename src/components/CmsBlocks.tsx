@@ -8,6 +8,7 @@ import Newsletter from "./Newsletter";
 import StructuredData from "./StructuredData";
 import { absoluteUrl } from "@/lib/seo";
 import InsightsFeed from "./InsightsFeed";
+import { readQuery, type InsightsQuery } from "@/lib/insight-pages";
 import BuilderOfferEntry from "./BuilderOfferEntry";
 
 function Actions({ block }: { block: CmsBlock }) {
@@ -49,10 +50,12 @@ export default function CmsBlocks({
   blocks,
   contained = false,
   showBuilderEntry = false,
+  insightsQuery,
 }: {
   blocks: CmsBlock[];
   contained?: boolean;
   showBuilderEntry?: boolean;
+  insightsQuery?: InsightsQuery;
 }) {
   const heroIndex = showBuilderEntry
     ? blocks.findIndex((block) => block.kind === "hero")
@@ -65,6 +68,7 @@ export default function CmsBlocks({
           block={block}
           contained={contained}
           showBuilderEntry={index === heroIndex}
+          insightsQuery={insightsQuery}
         />
       ))}
     </>
@@ -74,10 +78,12 @@ export function CmsBlockView({
   block,
   contained = false,
   showBuilderEntry = false,
+  insightsQuery,
 }: {
   block: CmsBlock;
   contained?: boolean;
   showBuilderEntry?: boolean;
+  insightsQuery?: InsightsQuery;
 }) {
   const b = block;
   switch (b.kind) {
@@ -413,6 +419,8 @@ export function CmsBlockView({
         </section>
       );
     case "insightsFeed":
-      return <InsightsFeed />;
+      return (
+        <InsightsFeed view="latest" query={insightsQuery ?? readQuery()} />
+      );
   }
 }

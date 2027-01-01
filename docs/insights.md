@@ -10,6 +10,10 @@ Persistent reading status requires explicit optional-preferences consent in the 
 
 Production deployment requires both repositories: deploy the CrewAI API first, then this website. Preserve existing runtime secrets. Verify signup with an authorized test address, complete account verification/consent, then verify SES inbox receipt and one opt-in browser notification before enabling public delivery. No live subscribers were contacted during implementation.
 
+## Pages and archive
+
+`/insights` shows recent articles in pages. Visitors choose 10, 20 or 50 a page through plain links (`?page=2&per=20`), so it works without scripts. Articles more than 60 days old move to `/insights/archive` by themselves. Their own addresses do not change. Change the number of days or the page sizes in `src/content/insights-settings.json`.
+
 ## Connection setup and diagnosis
 
 `INSIGHTS_API_ORIGIN` must be the origin of the working editorial service, without `/insights`, `/api`, quotes or Markdown. Configure it as a Secret in the selected GitHub environment (`main` uses `prod`); the existing deployment sync forwards it into that Netlify project's production configuration. Keep the real hostname out of source and fixture builds. Changing only an ignored local file does not update GitHub or Netlify.

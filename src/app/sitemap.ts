@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const articles = await getInsights();
     return [
       ...pages,
+      { url: absoluteUrl("/insights/archive") },
       ...articles.map((article) => ({
         url: absoluteUrl(`/insights/${article.id}`),
         ...(Number.isFinite(Date.parse(article.published_at))

@@ -117,7 +117,7 @@ if (process.env.SMOKE_REQUIRE_INTEGRATIONS === "true") {
     throw new Error(
       "Deployed Insights did not load its article index. HTTP 200 with an unavailable message is not a successful connection. Check INSIGHTS_API_ORIGIN and the public backend API.",
     );
-  const article = insightsHTML.match(/href="(\/insights\/[a-zA-Z0-9-]+)"/);
+  const article = insightsHTML.match(/href="(\/insights\/(?!archive")[a-zA-Z0-9-]+)"/);
   if (insightsHTML.includes('data-insights-state="ready"')) {
     if (!article)
       throw new Error("Insights reports articles but exposes no article link");

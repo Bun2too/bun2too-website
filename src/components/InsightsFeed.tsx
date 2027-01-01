@@ -2,7 +2,21 @@ import Link from "next/link";
 import InsightUpdates from "./InsightUpdates";
 import { getInsights } from "@/lib/insights";
 import { connection } from "next/server";
-export default async function InsightsFeed() {
+import { PageSize, Pages } from "./InsightsPager";
+import {
+  archiveAfterDays,
+  inView,
+  paginate,
+  type InsightsQuery,
+  type InsightsView,
+} from "@/lib/insight-pages";
+export default async function InsightsFeed({
+  view,
+  query,
+}: {
+  view: InsightsView;
+  query: InsightsQuery;
+}) {
   await connection();
   let articles: Awaited<ReturnType<typeof getInsights>> = [];
   let unavailable = false;
@@ -11,18 +25,34 @@ export default async function InsightsFeed() {
   } catch {
     unavailable = true;
   }
+  const shown = paginate(inView(articles, view), query);
+  const archived = inView(articles, "archive").length;
+  const featured = view === "latest" && shown.page === 1;
   return (
     <>
-      <InsightUpdates
-        articles={articles.map(({ id, title, published_at }) => ({
-          id,
-          title,
-          published_at,
-        }))}
-      />
+      {view === "latest" && (
+        <InsightUpdates
+          articles={articles.map(({ id, title, published_at }) => ({
+            id,
+            title,
+            published_at,
+          }))}
+        />
+      )}
+      {shown.total > 0 && (
+        <div className="shell insights-bar">
+          <p>
+            {shown.first}–{shown.last} of {shown.total}{" "}
+            {view === "archive" ? "archived articles" : "articles"}
+          </p>
+          <PageSize view={view} query={query} />
+        </div>
+      )}
       <section
         className="shell insights-grid"
-        aria-label="Latest insights"
+        aria-label={
+          view === "archive" ? "Archived insights" : "Latest insights"
+        }
         data-insights-state={
           unavailable ? "unavailable" : articles.length ? "ready" : "empty"
         }
@@ -35,12 +65,16 @@ export default async function InsightsFeed() {
             </p>
             <a href="/insights">Try again ↗</a>
           </div>
-        ) : articles.length === 0 ? (
-          <p className="insights-empty">Our next field note is on its way.</p>
+        ) : shown.total === 0 ? (
+          <p className="insights-empty">
+            {view === "archive"
+              ? "Nothing is archived yet."
+              : "Our next field note is on its way."}
+          </p>
         ) : (
-          articles.map((article, index) => (
+          shown.items.map((article, index) => (
             <article
-              className={`insight-card ${index === 0 ? "insight-featured" : ""}`}
+              className={`insight-card ${featured && index === 0 ? "insight-featured" : ""}`}
               key={article.id}
             >
               <Link
@@ -67,8 +101,10 @@ export default async function InsightsFeed() {
               </Link>
               <div className="insight-copy">
                 <p className="eyebrow">
-                  {index === 0 ? "LATEST PERSPECTIVE" : "FIELD NOTE"} ·{" "}
-                  {article.reading_minutes} MIN READ
+                  {featured && index === 0
+                    ? "LATEST PERSPECTIVE"
+                    : "FIELD NOTE"}{" "}
+                  · {article.reading_minutes} MIN READ
                 </p>
                 <h2>
                   <Link href={`/insights/${article.id}`}>{article.title}</Link>
@@ -98,6 +134,22 @@ export default async function InsightsFeed() {
           ))
         )}
       </section>
+      <div className="shell insights-foot">
+        <Pages
+          view={view}
+          query={query}
+          page={shown.page}
+          pages={shown.pages}
+        />
+        {view === "latest" && archived > 0 && (
+          <p>
+            <Link href="/insights/archive">
+              Browse the archive ({archived}) ↗
+            </Link>
+            <span>Articles more than {archiveAfterDays} days old</span>
+          </p>
+        )}
+      </div>
     </>
   );
 }

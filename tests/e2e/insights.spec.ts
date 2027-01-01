@@ -9,9 +9,10 @@ test("public article content renders on the server and opens within the main sit
   expect(html).toContain("From AI prototype to useful customer workflows");
   expect(html).not.toContain("Taking a short pause");
   await page.goto("/insights");
-  await expect(page.locator(".insight-card")).toHaveCount(1);
+  await expect(page.locator(".insight-card")).toHaveCount(10);
   await page
     .locator(".insight-card")
+    .first()
     .getByRole("link", { name: /^Read / })
     .click();
   await expect(page).toHaveURL(/\/insights\/fixture-ai-delivery$/);
@@ -49,6 +50,42 @@ test("insights reuses the consent form and exposes feeds without overflow", asyn
       .locator(".newsletter-form")
       .getByLabel("I agree to receive email updates", { exact: false }),
   ).not.toBeChecked();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});
+test("visitors page through articles, choose how many to see, and open the archive", async ({
+  page,
+}) => {
+  const cards = page.locator(".insight-card");
+  await page.goto("/insights");
+  await expect(page.locator(".insights-bar")).toContainText(
+    "1–10 of 23 articles",
+  );
+  await page.getByRole("link", { name: "Older →" }).click();
+  await expect(page).toHaveURL(/\/insights\?page=2$/);
+  await expect(cards.first()).toContainText("Fixture note 11");
+  await expect(page.locator(".insight-featured")).toHaveCount(0);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://bun2too.com/insights?page=2",
+  );
+  await page.getByRole("link", { name: "Show 20 articles per page" }).click();
+  await expect(page).toHaveURL(/\/insights\?per=20$/);
+  await expect(cards).toHaveCount(20);
+  await page.getByRole("link", { name: "Page 2", exact: true }).click();
+  await expect(page).toHaveURL(/page=2&per=20$/);
+  await expect(cards).toHaveCount(3);
+  await page.getByRole("link", { name: /^Browse the archive \(3\)/ }).click();
+  await expect(page).toHaveURL(/\/insights\/archive$/);
+  await expect(page.locator("main h1")).toContainText("Earlier notes.");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first()).toContainText("Fixture note 24");
+  await page.goto("/insights?page=999&per=7");
+  await expect(page.locator(".insights-bar")).toContainText("21–23 of 23");
+  await page.setViewportSize({ width: 360, height: 800 });
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
