@@ -28,6 +28,8 @@ export default function Newsletter({
   const id = useId();
   const widget = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | undefined>(undefined);
+  const form = useRef<HTMLFormElement>(null);
+  const [nearby, setNearby] = useState(false);
   const [captcha, setCaptcha] = useState("");
   const [status, setStatus] = useState<
     "idle" | "sending" | "success" | "error"
@@ -58,6 +60,22 @@ export default function Newsletter({
       widgetId.current = undefined;
     };
   }, [renderCaptcha]);
+  // Most visitors never reach this form, so its CAPTCHA loads only shortly before they do.
+  useEffect(() => {
+    if (!siteKey || nearby || !form.current) return;
+    if (!("IntersectionObserver" in window)) {
+      const timer = setTimeout(() => setNearby(true));
+      return () => clearTimeout(timer);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setNearby(true);
+      },
+      { rootMargin: "400px" },
+    );
+    observer.observe(form.current);
+    return () => observer.disconnect();
+  }, [siteKey, nearby]);
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -122,7 +140,13 @@ export default function Newsletter({
           )}
         </p>
       </div>
-      <form className="newsletter-form" onSubmit={submit}>
+      <form
+        className="newsletter-form"
+        ref={form}
+        onSubmit={submit}
+        onFocus={() => setNearby(true)}
+        onPointerDown={() => setNearby(true)}
+      >
         <label className="input-label" htmlFor={`${id}-email`}>
           Your email address
         </label>
@@ -181,17 +205,19 @@ export default function Newsletter({
         </label>
         {siteKey && (
           <>
-            <Script
-              src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-              strategy="afterInteractive"
-              onReady={renderCaptcha}
-              onError={() => {
-                setStatus("error");
-                setMessage(
-                  "Security verification could not load. Allow challenges.cloudflare.com in your browser or content blocker, then reload.",
-                );
-              }}
-            />
+            {nearby && (
+              <Script
+                src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+                strategy="afterInteractive"
+                onReady={renderCaptcha}
+                onError={() => {
+                  setStatus("error");
+                  setMessage(
+                    "Security verification could not load. Allow challenges.cloudflare.com in your browser or content blocker, then reload.",
+                  );
+                }}
+              />
+            )}
             <div ref={widget} className="turnstile-container" />
           </>
         )}
